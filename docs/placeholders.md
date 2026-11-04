@@ -199,6 +199,7 @@ Subject: ICAP scan {{.ICAPResult.Status}} for {{.ObjectName}}{{if .ICAPResult.Th
 | Placeholder | Type | Description |
 | ------------- | ------ | ------------- |
 | `{{.IDPFields}}` | object | Custom fields from the Identity Provider. Structure depends on your IdP configuration. Example: `{{.IDPFields.sftpgo_groups}}`. |
+| `{{.Inputs}}` | map of strings | Inputs passed through the REST API when running an [on-demand rule](eventmanager.md#running-on-demand-rules). Example: `{{.Inputs.sender}}`. An input that was not passed renders as `<no value>`; use `{{ with .Inputs.reason }}{{ . }}{{ else }}unknown{{ end }}` for a default. |
 | `{{.Metadata}}` | map of strings | Cloud storage metadata (key/value pairs). Use `range` to iterate, or `{{ toJson .Metadata }}` for JSON output. |
 | `{{.Shares}}` | lazy object | Shares associated with the file path of a filesystem event. Call `.Load` to retrieve them. Example: `{{ range .Shares.Load }}{{ range .Options.Emails }}{{ . }},{{ end }}{{ end }}`. |
 

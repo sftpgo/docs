@@ -36,8 +36,22 @@ A rule is built around a triggering event. When the event occurs and all conditi
 | **Schedules** | Runs on a cron schedule. The scheduler uses **UTC** time. |
 | **IP blocked** | Fires when the [Defender](./defender.md) blocks an IP address. |
 | **Certificate renewal** | Fires when a TLS certificate is renewed via the built-in ACME protocol (both success and failure). |
-| **On demand** | Triggered manually from the WebAdmin or via the REST API. |
+| **On demand** | Triggered manually from the WebAdmin or via the REST API, which can pass inputs to the action templates. See [Running on-demand rules](#running-on-demand-rules). |
 | **Identity Provider logins** | Fires when a user or admin logs in through an external Identity Provider. |
+
+### Running on-demand rules
+
+An on-demand rule runs when an administrator starts it from the WebAdmin or through the REST API. A REST API request can pass inputs, string values that the action templates read as `{{.Inputs.<name>}}`:
+
+```json
+{"inputs": {"sender": "user1@example.com", "reason": "The file could not be verified"}}
+```
+
+An email action with `{{.Inputs.sender}}` as recipient and `{{.Inputs.reason}}` in its body lets an external system send notifications through the SMTP configuration of SFTPGo. Inputs are data: a value containing template syntax is rendered as plain text. The request body is limited to 64 KB.
+
+A list is passed as a single string with a separator. A recipient field that renders to addresses separated by commas sends the email to each address, so `{"to": "user1@example.com,user2@example.com"}` with `{{.Inputs.to}}` as recipient reaches both users. Other templates split the value with [`stringSplit`](placeholders.md#string-operations), for example `{{range stringSplit .Inputs.files ","}}{{.}} {{end}}`.
+
+Actions with "Synchronous execution" run before the request returns, and the response reports their outcome: success, or the error of the action that failed. A new request runs every action of the rule again, including the ones that succeeded: a rule meant to be retried keeps one synchronous action, or actions that tolerate a repeated run. With "Stop on failure" enabled on the synchronous actions, the other actions start only after the synchronous ones succeed, so a request retried until it succeeds runs them once. The other actions, failure actions included, run in the background, and a rule with no synchronous actions returns as soon as its actions are started.
 
 ### Conditions
 
@@ -93,9 +107,9 @@ You can mix virtual path and filesystem path patterns in the same rule. Each pat
 
 Actions within a rule are executed **sequentially**, in the order they are listed. For each action, you can configure the following options:
 
-- **Stop on failure** — If this action fails, skip all remaining actions in the rule.
+- **Stop on failure** — If this action fails, skip all remaining actions in the rule; failure actions still run. Synchronous actions run before the others, so a failed synchronous action with this option skips every asynchronous action.
 - **Failure action** — Mark an action so that it only executes when a previous (non-failure) action has failed. This is useful for error notifications. Note: a failure action runs when *another action in the rule* fails, not when the triggering event itself fails (e.g., a failed download still runs the main action, not the failure action).
-- **Synchronous execution** — For upload events, execute the action synchronously: the client waits for the action to complete before receiving a response. Required for pre-events (pre-delete, pre-download, pre-upload). If pre-* sync actions succeed, the operation is allowed; otherwise the client receives a permission denied error. A `pre-delete` event also fires when a rename or a copy overwrites an existing file, and when a truncate request makes a file smaller. Be mindful of client timeouts for long-running actions.
+- **Synchronous execution** — For upload events, execute the action synchronously: the client waits for the action to complete before receiving a response. Required for pre-events (pre-delete, pre-download, pre-upload). If pre-* sync actions succeed, the operation is allowed; otherwise the client receives a permission denied error. A `pre-delete` event also fires when a rename or a copy overwrites an existing file, and when a truncate request makes a file smaller. For on-demand rules, the run request waits for the synchronous actions and reports their outcome. Be mindful of client timeouts for long-running actions.
 - **Execute before file publish** — For upload events with atomic uploads enabled, run the action on the temporary file *before* it is renamed to its final path. On failure, the temporary file is removed and the file never appears at its final path. The temporary file is an ordinary file in the destination directory: a file pattern filter hiding `.sftpgo-upload*` keeps it out of the users' reach while the action runs. Useful for antivirus scanning (ICAP), content validation, or any processing that must complete before the file is published. Can be combined with "Synchronous execution" for client-side feedback. See [Execute Before File Publish](execute-before-file-publish.md) for details.
 
 If you run multiple SFTPGo instances connected to the same data provider, you can choose whether to allow simultaneous execution for scheduled rules.
