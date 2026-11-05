@@ -247,3 +247,29 @@ curl -s -H "Authorization: Bearer ${TOKEN}" \
 echo "Download complete. Content:"
 cat downloaded_file.txt
 ```
+
+### User API: Moving and Copying in the Background
+
+Moving a file on cloud storage, or between different storages, copies its data, and so does copying a large file or directory: the request lasts until the copy completes. With `async=true`, `/api/v2/user/file-actions/move` and `/api/v2/user/file-actions/copy` start the operation in the background and answer at once with status `202`. The `X-Object-ID` header holds the ID of a task and `Location` its URL.
+
+`GET /api/v2/user/tasks/{id}` returns the task. Its `status` is `0` while the operation runs, then the status the request would have returned without `async`: `200` on success, and an error status with `error` describing the failure. A task is visible to the user who started it and is kept for at least 5 minutes after its last update. When the data provider is shared, any instance of the cluster returns it.
+
+While the operation runs, the task's `ts` is refreshed every 2 minutes: a task with status `0` whose `ts` stays unchanged for more than 3 minutes belongs to an operation interrupted by a restart of SFTPGo. When a task is not found, the source and the target tell the outcome of its operation.
+
+```shell
+TASK_ID=$(curl -s -o /dev/null -D - -X POST -H "Authorization: Bearer ${TOKEN}" \
+  "${ENDPOINT}/api/v2/user/file-actions/move?async=true&path=big.iso&target=archive%2Fbig.iso" \
+  | awk 'tolower($1) == "x-object-id:" {print $2}' | tr -d '\r')
+
+while true; do
+  STATUS=$(curl -s -H "Authorization: Bearer ${TOKEN}" "${ENDPOINT}/api/v2/user/tasks/${TASK_ID}" \
+    | jq -r '.status // "missing"')
+  [ "${STATUS}" != "0" ] && break
+  sleep 5
+done
+if [ "${STATUS}" = "missing" ]; then
+  echo "Task not found: check the source and the target"
+else
+  echo "Move completed with status ${STATUS}"
+fi
+```
