@@ -10,7 +10,7 @@ SFTPGo is a managed file transfer server. It provides multi-protocol secure acce
 
 SFTPGo provides access to files through multiple protocols. Users, permissions, storage backends, and event rules apply consistently across all of them.
 
-- [SFTP/SCP](ssh.md) over SSH, with post-quantum hybrid key exchange (`mlkem768x25519-sha256`), configurable ciphers, KEX, MACs, and host key algorithms.
+- [SFTP/SCP](ssh.md) over SSH, with post-quantum hybrid key exchange (`mlkem768x25519-sha256`), post-quantum host and user keys, both pure ML-DSA (`ssh-mldsa-44`, `ssh-mldsa-65`, `ssh-mldsa-87`) and hybrid ML-DSA-44 and Ed25519 (`ssh-mldsa44-ed25519`), configurable ciphers, KEX, MACs, and host key algorithms.
 - [FTP/FTPS](ftp.md) with explicit and implicit TLS, mutual TLS authentication, and session reuse.
 - [WebDAV](webdav.md) over HTTP/HTTPS with lock support.
 - Built-in [WebClient](web-interfaces.md#webclient) over HTTPS for browser-based file management and sharing.

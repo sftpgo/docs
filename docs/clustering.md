@@ -85,7 +85,7 @@ Every node must present the same SSH host keys: otherwise SFTP clients warn that
 
 Configure the host keys from **Server Manager > Configurations > SFTP**: they are stored, encrypted, in the data provider and used by every node, and they take precedence over the key files.
 
-Alternatively, copy the key files of one node to all the others: `id_rsa`, `id_ecdsa`, `id_ed25519` and their `.pub` files, in the configuration directory (`/etc/sftpgo` for DEB and RPM installations). On Docker and Kubernetes, mount the keys as secrets and list their paths:
+Alternatively, copy the key files of one node to all the others: `id_rsa`, `id_ecdsa`, `id_ed25519`, `id_mldsa44_ed25519` and their `.pub` files, in the configuration directory (`/etc/sftpgo` for DEB and RPM installations). On Docker and Kubernetes, mount the keys as secrets and list their paths:
 
 ```yaml
 - name: SFTPGO_SFTPD__HOST_KEYS

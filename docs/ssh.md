@@ -1,5 +1,5 @@
 ---
-description: "SFTPGo SSH/SFTP server: host keys, ciphers, KEX algorithms, public key authentication, and post-quantum hybrid key exchange (mlkem768x25519)."
+description: "SFTPGo SFTP server with post-quantum cryptography: ML-KEM hybrid key exchange, ML-DSA host and user keys, configurable ciphers, KEX and MACs."
 ---
 
 # SSH/SFTP
@@ -61,6 +61,15 @@ Each combination is a separate entry in the `denied_login_methods` filter. To al
 
 SFTPGo supports modern cryptographic algorithms with secure defaults. All algorithm lists are configurable via the [configuration file](config-file.md).
 
+### Post-quantum cryptography
+
+SFTPGo uses post-quantum algorithms in both the key exchange and the signatures of the SSH protocol:
+
+- **Key exchange**: `mlkem768x25519-sha256`, ML-KEM-768 combined with X25519, enabled by default and first in the default list.
+- **Signatures**: host and user keys can use ML-DSA, pure (`ssh-mldsa-44`, `ssh-mldsa-65`, `ssh-mldsa-87`) or hybrid with Ed25519 (`ssh-mldsa44-ed25519`). All of them are enabled by default, and an `ssh-mldsa44-ed25519` host key is generated with the other default keys, see [Host keys](#host-keys).
+
+The client picks, in its own order of preference, among the algorithms both sides support: clients without post-quantum support use the classical ones.
+
 ### Key exchange (KEX)
 
 Default algorithms (in preference order):
@@ -83,9 +92,24 @@ Default: `aes128-gcm`, `aes256-gcm`, `chacha20-poly1305`, `aes128-ctr`, `aes192-
 
 Default: `hmac-sha2-256-etm@openssh.com`, `hmac-sha2-256`.
 
+### Public keys
+
+Users authenticate with RSA, ECDSA, Ed25519, FIDO/U2F (`sk-*`) and ML-DSA keys, see [Post-quantum cryptography](#post-quantum-cryptography). All of them are enabled by default.
+
 ### Host keys
 
-If no host keys are configured, SFTPGo automatically generates `id_rsa`, `id_ecdsa`, and `id_ed25519` keys in the configuration directory. Host certificates are also supported — the certificate's public key must match a configured private host key.
+If no host keys are configured, SFTPGo automatically generates `id_rsa`, `id_ecdsa`, `id_ed25519` and `id_mldsa44_ed25519` keys in the configuration directory. Host certificates are also supported — the certificate's public key must match a configured private host key.
+
+The `id_mldsa44_ed25519` key, hybrid ML-DSA-44 and Ed25519 in OpenSSH format, is generated and loaded when `ssh-mldsa44-ed25519` is enabled in `host_key_algorithms`, as it is by default. If it cannot be created, for example because the configuration directory is read-only, the server starts with the other keys. Clients that list `ssh-mldsa44-ed25519` before the classical host key algorithms authenticate the server with it, the others keep using the RSA, ECDSA or Ed25519 keys.
+
+Host keys can also use pure ML-DSA (`ssh-mldsa-44`, `ssh-mldsa-65`, `ssh-mldsa-87`). The key is read in PKCS#8 PEM format holding the seed only. With OpenSSL 3.5 or later:
+
+```shell
+openssl genpkey -algorithm ML-DSA-65 -out mldsa.pem
+openssl pkey -in mldsa.pem -provparam ml-dsa.output_formats=seed-only -out id_mldsa65
+```
+
+Then add `id_mldsa65` to [`host_keys`](config-file.md#sshsftp-server), together with the keys already in use.
 
 ## SSH commands
 

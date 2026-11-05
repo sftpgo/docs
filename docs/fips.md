@@ -40,7 +40,9 @@ Only approved TLS 1.2 and 1.3 cipher suites and signature algorithms are negotia
 
 ### SSH (SFTP)
 
-Only approved SSH algorithms are negotiated. Host keys and user public keys may use **RSA**, **ECDSA**, or **Ed25519**; legacy DSA keys and SHA-1-based algorithms are not accepted. Modern key exchanges and AES-GCM/AES-CTR ciphers remain available, so current SSH clients connect without changes; only clients pinned to non-approved algorithms (for example ChaCha20-Poly1305) need reconfiguration.
+Only approved SSH algorithms are negotiated. Modern key exchanges and AES-GCM/AES-CTR ciphers remain available, so current SSH clients connect without changes; clients pinned to non-approved algorithms, for example ChaCha20-Poly1305, need reconfiguration.
+
+Host keys and user public keys may use **RSA**, **ECDSA**, or **Ed25519**; SHA-1-based algorithms are not accepted. Without configured host keys a FIPS build generates and loads the RSA, ECDSA and Ed25519 keys. The post-quantum ML-DSA keys, pure (`ssh-mldsa-44`, `ssh-mldsa-65`, `ssh-mldsa-87`) and hybrid (`ssh-mldsa44-ed25519`), are available in the standard builds. Before switching to a FIPS build, remove the ML-DSA host keys from `host_keys` and from **Server Manager > Configurations > SFTP**, and give the users that authenticate with an ML-DSA key an RSA, ECDSA or Ed25519 key: a FIPS build skips ML-DSA keys at login and refuses them when a user is saved.
 
 ### Two-factor authentication (TOTP)
 
