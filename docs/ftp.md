@@ -70,6 +70,29 @@ In passive mode, the server opens a port for the client to connect to. Configura
   - **Passive IP overrides** — Return different IPs based on the client's network (useful for multi-homed servers or split-horizon setups).
 - **IPv6** — Supported via the EPSV extension ([RFC 2428](https://tools.ietf.org/html/rfc2428){:target="_blank"}).
 
+### Passive port multiplexing
+
+By default each passive transfer listens on its own port of the range, so the range must include a port for every passive transfer running at the same time. With `passive_port_multiplexing` set to `true`, a few ports are enough: the ports of `passive_port_range` are shared among clients, and each data connection is routed to its client by source IP address. Enable it when you cannot expose a range that large, otherwise keep the dedicated ports.
+
+**How many ports to expose.** A port is busy only from a PASV/EPSV until the data connection that follows it is established, not for the whole transfer. While it is busy, other clients with the same IP address cannot use it, clients with different IP addresses can. The range must therefore include a port for each PASV/EPSV sent at the same time by clients that share an IP address, such as parallel transfers or clients behind the same NAT. When every port is busy for an IP address, the PASV/EPSV command fails. When every port is reserved for an IP address, the client gets `425` and can retry.
+
+Example with five exposed ports and explicit FTPS, which requires a [TLS certificate](#tls-modes):
+
+```shell
+SFTPGO_FTPD__BINDINGS__0__PORT=2121
+SFTPGO_FTPD__BINDINGS__0__TLS_MODE=1
+SFTPGO_FTPD__BINDINGS__0__TLS_SESSION_REUSE=1
+SFTPGO_FTPD__PASSIVE_PORT_RANGE__START=50000
+SFTPGO_FTPD__PASSIVE_PORT_RANGE__END=50004
+SFTPGO_FTPD__PASSIVE_PORT_MULTIPLEXING=true
+```
+
+- It requires a `passive_port_range`, a single FTP binding and `passive_connections_security` set to `0`. The FTP service does not start otherwise.
+- The ports of the range keep listening while the FTP service runs: set the range to the ports exposed for passive connections only.
+- The [PROXY protocol](config-file.md#proxy_protocol-modes) is supported for the data connections too. Use mode `2`: with mode `1` a few dozen connections that send nothing can block a passive port for every client for up to 10 seconds.
+
+**Security.** Use explicit FTPS with [`tls_session_reuse`](#tls-session-reuse) set to `1`, as in the example: a data connection that does not belong to the client is then rejected. Without it, clients that share an IP address, for example behind the same NAT, can receive each other's data connections: a client that connects first to the port reserved for another client with the same IP address gets its data connection, so it can read the files the other client downloads, or send the content of the files it uploads. This is a known FTP issue that also affects dedicated passive ports, but a small range makes the port easy to guess, so without TLS session reuse enable multiplexing only if your clients do not share IP addresses.
+
 ### Active mode (PORT/EPRT)
 
 In active mode, the client opens a port and the server connects to it. Active mode is enabled by default and can be disabled via `disable_active_mode`.
@@ -105,7 +128,6 @@ These extensions are disabled by default and must be enabled in the [configurati
 | Extension | Config | Description |
 | ----------- | -------- | ------------- |
 | HASH, XCRC, MD5, XSHA* | `hash_support = 1` | File hash/checksum calculation. :warning: Reads the entire file — for remote backends this means downloading; for encrypted storage this means decrypting. |
-| COMB | `combine_support = 1` | Combine multiple partial files into one. Local filesystem only — no advantage for cloud backends which support multipart uploads natively. |
 | SITE (chmod, symlink) | `enable_site = true` | Enable the FTP SITE command for `chmod` and `symlink` operations. |
 | AVLB | — | Query available space, respecting disk and transfer quotas. |
 
