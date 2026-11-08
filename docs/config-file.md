@@ -139,7 +139,9 @@ Each entry in the list has the following fields:
 
 ## ACME
 
-Automatic Certificate Management Environment (ACME) protocol configuration. To obtain certificates for the first time, configure the ACME protocol and run the `sftpgo acme run` command or use the WebAdmin UI. The SFTPGo service handles automatic renewal of certificates for the configured domains.
+Automatic Certificate Management Environment (ACME) protocol configuration. To obtain certificates for the first time, configure the ACME protocol and run the `sftpgo acme run` command or use the WebAdmin UI. The SFTPGo service handles automatic renewal of certificates for the configured domains. See [Let's Encrypt TLS certificates](tutorials/lets-encrypt-certificate.md) for a step-by-step setup.
+
+Certificates, the account key and the account registration are stored in the data provider. Domains configured in the WebAdmin UI take precedence over this section: the domains, email and HTTP-01 port saved there apply, the `TLS-ALPN-01` challenge is not used, and the other parameters, such as the key type, the CA endpoint and the HTTP-01 web root, are read from here.
 
 Configuration parameters for the `acme` section:
 
@@ -148,9 +150,9 @@ Configuration parameters for the `acme` section:
 | `domains` | list of strings | empty | Domains for which to obtain certificates. To have a single certificate valid for multiple domains, separate names with commas or spaces (e.g., `example.com,www.example.com`). An empty list disables the ACME protocol. |
 | `email` | string | empty | Email used for registration and recovery contact. |
 | `key_type` | string | `P256` | Key type for private keys. Supported values: `2048` (RSA 2048), `3072` (RSA 3072), `4096` (RSA 4096), `8192` (RSA 8192), `P256` (EC 256), `P384` (EC 384). A new key of this type is generated at each renewal, so a change applies to each certificate at its next renewal. |
-| `certs_path` | string | — | Directory for storing certificates and related data. Can be absolute or relative to the configuration directory. |
+| `certs_path` | string | — | Directory holding certificates and account data stored on disk by earlier SFTPGo versions. They are moved to the data provider at the next renewal check. Can be absolute or relative to the configuration directory. |
 | `ca_endpoint` | string | `https://acme-v02.api.letsencrypt.org/directory` | ACME Certificate Authority endpoint URL. |
-| `renew_days` | integer | `30` | Number of days before expiration at which to renew the certificate. |
+| `renew_days` | integer | `30` | Number of days before expiration at which to renew the certificate. Set `0` to let the CA decide: SFTPGo asks the CA for the suggested renewal window twice a day (ACME Renewal Information, RFC 9773) and renews when the window starts, which also covers the early renewals the CA requests before revoking certificates. The certificate is renewed anyway when a third of its lifetime is left, half for certificates valid up to 10 days, and this threshold alone applies with CAs that do not suggest a window. |
 
 ### `http01_challenge`
 
@@ -584,7 +586,7 @@ Security headers added to HTTP responses and host restriction settings, set insi
 | Parameter | Type | Default | Description |
 | ----------- | ------ | --------- | ------------- |
 | `enabled` | boolean | `false` | Set to `true` to enable security configurations. |
-| `allowed_hosts` | list of strings | | Fully qualified domain names that are allowed. An empty list allows all host names. |
+| `allowed_hosts` | list of strings | | Fully qualified domain names that are allowed. An entry is compared with the host the client sends, which includes the port when it is not the default one for the scheme. An empty list allows all host names. On a binding that gets HTTPS automatically from the ACME certificate, the ACME domains are always allowed, with any port and in any case, and an empty list allows only them; a change to the ACME domains applies at once. |
 | `allowed_hosts_are_regex` | boolean | `false` | Whether the provided allowed hosts contain valid regular expressions. |
 | `hosts_proxy_headers` | list of strings | | Header keys that may hold a proxied hostname value (e.g., `X-Forwarded-Host`). |
 | `https_redirect` | boolean | `false` | Set to `true` to redirect HTTP requests to HTTPS. If redirecting from port `80` and using built-in ACME with `HTTP-01` challenge, use the webroot method and set the ACME web root to a path writable by SFTPGo. |

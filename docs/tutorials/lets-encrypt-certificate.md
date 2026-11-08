@@ -1,241 +1,102 @@
 ---
-description: "Obtain a free Let's Encrypt TLS certificate for SFTPGo and configure automatic renewal for HTTPS, FTPS, and WebDAV."
+description: "Enable HTTPS and FTPS in SFTPGo with free Let's Encrypt SSL/TLS certificates, obtained from the WebAdmin via ACME and renewed automatically."
 ---
 
-# Securing SFTPGo with a free Let's Encrypt TLS Certificate
+# Let's Encrypt TLS certificates
 
-This tutorial shows how to obtain and renew a free Let's encrypt TLS certificate for the SFTPGo Web UI and REST API, the WebDAV service and the FTP service.
+SFTPGo can obtain free TLS certificates from [Let's Encrypt](https://letsencrypt.org/){:target="_blank"} and renew them automatically. One certificate serves the WebAdmin, the WebClient and the REST API over HTTPS, and can also be used for FTP over TLS, WebDAV over HTTPS and the telemetry server. Certificates are stored in the data provider, so every node of a [cluster](../clustering.md) uses the same certificate and no file has to be copied.
 
-Obtaining a Let's Encrypt certificate involves solving a domain validation challenge issued by an ACME (Automatic Certificate Management Environment) server. This challenge verifies your ownership of the domain(s) you're trying to obtain a certificate for. Different challenge types exist, the most commonly used being `HTTP-01`. As its name suggests, it uses the HTTP protocol. While HTTP servers can be configured to use any TCP port, this challenge will only work on port `80` due to security measures.
+This tutorial uses the WebAdmin UI. The same result can be reached from the [configuration file and the command line](#configuration-file-and-command-line).
 
-More info about the supported [challenge types](https://letsencrypt.org/docs/challenge-types/){:target="_blank"}.
+## Before you start
 
-There are several tools that allow you to obtain a Let's encrypt TLS certificate, in this tutorial we'll show how to use the [lego](https://github.com/go-acme/lego){:target="_blank"} CLI tool and the ACME protocol built into SFTPGo.
+Let's Encrypt issues a certificate after checking that you control the domain: it connects to the domain on port `80` and requests a temporary file that SFTPGo serves for the duration of the check (the `HTTP-01` challenge). You need:
 
-The `lego` CLI supports all the Let's encrypt challenge types.
-The ACME protocol built into SFTPGo supports `HTTP-01` and `TLS-ALPN-01` challenge types.
+- a DNS name, for example `sftpgo.example.com`, that resolves to the public IP address of the SFTPGo server;
+- port `80` of that address reachable from the Internet, so open it in firewalls and security groups;
+- no other service listening on port `80` of the server. SFTPGo opens the port only while a certificate is requested or renewed. If a web server already uses it, see [Using an existing web server](#using-an-existing-web-server).
 
-In this tutorial we'll focus on `HTTP-01` challenge type and make the following assumptions:
+The SFTPGo packages run the service with the permission to listen on ports below 1024, port `80` included.
 
-- we are running SFTPGo on Linux
-- we need a TLS certificate for the `sftpgo.com` domain
-- we have an existing web server already running on port `80` for the `sftpgo.com` domain and the web root path is `/var/www/sftpgo.com`
+## Get the certificate
 
-## Obtaining a certificate using the Lego CLI tool
+1. In the WebAdmin, open **Server Manager > Configurations** and expand **Automatic Certificates (Let's Encrypt)**.
+2. Fill in the form:
+    - **Domain**: the DNS name of the server. To have one certificate valid for several names, separate them with commas, for example `sftpgo.example.com,files.example.com`.
+    - **Email**: the address Let's Encrypt uses for notices about the account.
+    - **Port**: leave `80`. Set another port only if port `80` is forwarded to it, for example by a firewall rule or a container port mapping.
+    - **Protocols**: the services that use the certificate.
+3. Click **Save**.
 
-Download the latest [lego release](https://github.com/go-acme/lego/releases){:target="_blank"} and extract the lego binary in `/usr/local/bin`, then verify that it works.
+![Automatic certificates form](../assets/img/acme-webadmin.png){data-gallery="acme"}
 
-```shell
-lego -v
-lego version 4.4.0 linux/amd64
-```
+SFTPGo requests the certificate when you save, and saves the configuration only if the certificate is issued. If the request fails, the page shows an error and the server logs contain the reason, most often a DNS name that does not resolve to the server yet or port `80` blocked by a firewall.
 
-We'll store the certificates in `/var/lib/lego` so create this directory.
+## Enable HTTPS
 
-```shell
-sudo mkdir -p /var/lib/lego
-```
+The first time, restart the SFTPGo service, or its container, to switch the services to TLS. After the restart:
 
-Now obtain a certificate. The HTTP based challenge will be created in a file in `/var/www/sftpgo.com/.well-known/acme-challenge`. This directory must be publicly served by your web server.
+- **WebAdmin, WebClient and REST API**: the HTTP bindings serve HTTPS on the same port. With the default port the WebAdmin is now at `https://sftpgo.example.com:8080/web/admin`. A binding keeps its own setting if it already has `enable_https` with its own certificate, has `disable_auto_tls` set, or has `https_redirect` enabled in its `security` section.
+- **FTP**: clients can secure the FTP bindings with explicit TLS (`AUTH TLS`). To make TLS mandatory, set `tls_mode` to `1` on the binding.
+- **WebDAV**: the bindings serve HTTPS.
 
-```shell
-sudo lego --accept-tos --path="/var/lib/lego" --email="<you email address here>" --domains="sftpgo.com" --http.webroot="/var/www/sftpgo.com" --http run
-```
+FTP and WebDAV must be enabled in the configuration file, by setting a port on their bindings: see [FTP](../ftp.md) and [WebDAV](../webdav.md).
 
-You should be now able to list your certificate.
-
-```shell
-sudo lego --path="/var/lib/lego" list
-Found the following certs:
-  Certificate Name: sftpgo.com
-    Domains: sftpgo.com
-    Expiry Date: 2021-09-09 19:41:51 +0000 UTC
-    Certificate Path: /var/lib/lego/certificates/sftpgo.com.crt
-```
-
-Now copy the certificate inside a private path to the SFTPGo service.
+To serve the web interfaces on the standard HTTPS port, set the binding port to `443`, for example by creating the file `/etc/sftpgo/env.d/httpd.env` with the following content, and restart the service:
 
 ```shell
-sudo mkdir -p /var/lib/sftpgo/certs
-sudo cp /var/lib/lego/certificates/sftpgo.com.{crt,key} /var/lib/sftpgo/certs
-sudo chown -R sftpgo:sftpgo /var/lib/sftpgo/certs
+SFTPGO_HTTPD__BINDINGS__0__PORT=443
 ```
 
-### Automatic certificate renewal using the Lego CLI tool
+## Changing the domains
 
-SFTPGo can reload TLS certificates without service interruption, so we'll create a small bash script that copies the certificates inside the SFTPGo private directory and instructs SFTPGo to load them. We then configure `lego` to run this script when the certificates are renewed.
+To add a domain, or to replace the domain with another one, edit **Domain** and click **Save**. SFTPGo requests a certificate for the new names and the services switch to it immediately, with no restart. On a cluster, the other nodes switch to it as soon as the configuration is saved.
 
-Create the file `/usr/local/bin/sftpgo_lego_hook` with the following contents.
+If the HTTP bindings have the `security` section enabled, the domains of the certificate are always allowed host names on the bindings that serve it, and a domain removed from the list is refused at once: see [`allowed_hosts`](../config-file.md#security).
+
+A restart is needed only to enable TLS on a service that did not use it before: a protocol added to **Protocols**, or an FTP or WebDAV service enabled in the configuration file.
+
+## Renewal
+
+SFTPGo checks the certificate twice a day and renews it when it expires in 30 days or less, a threshold set by [`renew_days`](../config-file.md#acme). With `renew_days` set to `0`, SFTPGo renews within the window suggested by Let's Encrypt, which also requests early renewals when certificates have to be revoked. The renewed certificate is used immediately by the services, with no restart. On a cluster, one node renews it and the other nodes switch to it within ten minutes.
+
+To be notified of renewals and failures, create an [event rule](../eventmanager.md) with the **Certificate renewal** trigger and an email or HTTP notification action.
+
+## Clusters
+
+Any node can renew the certificate, and the Let's Encrypt check must reach the node that requested it. If a load balancer forwards port `80` to the nodes, use a web root on storage shared by all the nodes, as described in [Using an existing web server](#using-an-existing-web-server), and serve it from the load balancer or from a web server, so that every node can answer the check.
+
+## Configuration file and command line
+
+For automated deployments, configure the [`acme` section](../config-file.md#acme) with environment variables, for example in the file `/etc/sftpgo/env.d/acme.env`:
 
 ```shell
-#!/bin/bash
-
-PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
-
-CERTS_DIR=/var/lib/sftpgo/certs
-mkdir -p ${CERTS_DIR}
-
-cp ${LEGO_CERT_PATH} ${LEGO_CERT_KEY_PATH} ${CERTS_DIR}
-
-chown -R sftpgo:sftpgo ${CERTS_DIR}
-systemctl reload sftpgo
+SFTPGO_ACME__DOMAINS="sftpgo.example.com"
+SFTPGO_ACME__EMAIL="admin@example.com"
 ```
 
-Ensure that this script is executable.
+Then obtain the first certificate with the `acme run` command, as the `sftpgo` user:
 
 ```shell
-sudo chmod 755 /usr/local/bin/sftpgo_lego_hook
+sudo -u sftpgo sftpgo acme run -c /etc/sftpgo
 ```
 
-Now create a daily cron job to check the certificate expiration and renew it if necessary. For example create the file `/etc/cron.daily/lego` with the following contents.
+The command must be able to receive the Let's Encrypt check. The `sftpgo` user cannot listen on port `80` outside the service: forward port `80` to an unprivileged port and set it with `SFTPGO_ACME__HTTP01_CHALLENGE__PORT`, or use a [web root](#using-an-existing-web-server). Restart the service once the command succeeds to enable HTTPS. The service then renews the certificate as described above.
+
+Domains saved in the WebAdmin take precedence over the configuration file.
+
+## Using an existing web server
+
+If a web server already listens on port `80`, SFTPGo can write the challenge files into a directory that this web server publishes, instead of answering the check itself. Set the web root in the configuration file, for example in `/etc/sftpgo/env.d/acme.env`:
 
 ```shell
-#!/bin/bash
-
-lego --accept-tos --path="/var/lib/lego" --email="<you email address here>" --domains="sftpgo.com" --http-timeout 60 --http.webroot="/var/www/sftpgo.com" --http renew --renew-hook="/usr/local/bin/sftpgo_lego_hook"
+SFTPGO_ACME__HTTP01_CHALLENGE__WEBROOT="/var/www/sftpgo.example.com"
 ```
 
-Ensure that this cron script is executable.
+and restart the service. The web server must serve the `.well-known/acme-challenge` subdirectory of that path for the certificate domains over plain HTTP on port `80`, and the `sftpgo` user must be able to create files in it.
 
-```shell
-sudo chmod 755 /etc/cron.daily/lego
-```
+With a web root the **Port** set in the WebAdmin is not used. The web root is also the way to redirect port `80` to HTTPS with SFTPGo itself: a binding on port `80` with `https_redirect` occupies the port, so the check must be answered from the web root.
 
-When the certificate is renewed you should see SFTPGo logs like the following to confirm that the new certificate was successfully loaded.
+## Certificates from other tools
 
-```json
-{"level":"debug","time":"2021-06-14T20:05:15.785","sender":"service","message":"Received reload request"}
-{"level":"debug","time":"2021-06-14T20:05:15.785","sender":"httpd","message":"TLS certificate \"/var/lib/sftpgo/certs/sftpgo.com.crt\" successfully loaded"}
-{"level":"debug","time":"2021-06-14T20:05:15.785","sender":"ftpd","message":"TLS certificate \"/var/lib/sftpgo/certs/sftpgo.com.crt\" successfully loaded"}
-{"level":"debug","time":"2021-06-14T20:05:15.786","sender":"webdavd","message":"TLS certificate \"/var/lib/sftpgo/certs/sftpgo.com.crt\" successfully loaded"}
-```
-
-## Obtaining a certificate using the ACME protocol built into SFTPGo
-
-:information_source: Starting from SFTPGo v2.5.0 you can also request certificates from the Server Manager -> Configurations -> ACME section of the WebAdmin UI.
-
-You can open the SFTPGo configuration file, search for the `acme` section and change it as follow.
-
-```json
-  "acme": {
-    "domains": ["sftpgo.com"],
-    "email": "<you email address here>",
-    "key_type": "P256",
-    "ca_endpoint": "https://acme-v02.api.letsencrypt.org/directory",
-    "renew_days": 30,
-    "http01_challenge": {
-      "port": 80,
-      "proxy_header": "",
-      "webroot": "/var/www/sftpgo.com"
-    },
-    "tls_alpn01_challenge": {
-      "port": 0
-    }
-  }
-```
-
-Alternatively (recommended), you can use environment variables by creating the file `/etc/sftpgo/env.d/acme.env` with the following content.
-
-```shell
-SFTPGO_ACME__DOMAINS="sftpgo.com"
-SFTPGO_ACME__EMAIL="<you email address here>"
-SFTPGO_ACME__HTTP01_CHALLENGE__WEBROOT="/var/www/sftpgo.com"
-```
-
-Make sure that the `sftpgo` user can write to the `/var/www/sftpgo.com` directory or pre-create the `/var/www/sftpgo.com/.well-known/acme-challenge` directory with the appropriate permissions.
-This directory must be publicly served by your web server.
-
-:warning: in this example we assume you have an existing HTTP server. If not, you can leave the web root blank and SFTPGo will resolve the HTTP01 challenge by itself. The built-in challenge server listens on port 80, a privilege the `sftpgo` user lacks when the command below is run by hand: with a blank web root obtain the first certificate from the WebAdmin instead, since the service runs with the capability to bind port 80.
-
-Register your account and obtain certificates by running the following command.
-
-```bash
-sudo -E su - sftpgo -m -s /bin/bash -c 'sftpgo acme run -c /etc/sftpgo'
-```
-
-If this command completes successfully, you are done. The SFTPGo service will take care of the automatic renewal of certificates for the configured domains. The certificates are stored in the database: HTTPS is enabled automatically on the HTTP bindings, and the FTP and WebDAV services use the same certificate when none is configured for them. The sections below, which point the bindings at certificate files, apply to certificates obtained with `lego`.
-
-## Enable HTTPS for SFTPGo Web UI and REST API
-
-You can open the SFTPGo configuration file, search for the `httpd` section and change it as follow.
-
-```json
-  "httpd": {
-    "bindings": [
-      {
-        "port": 9443,
-        "address": "",
-        "enable_web_admin": true,
-        "enable_web_client": true,
-        "enable_rest_api": true,
-        "enable_https": true,
-        "certificate_file": "/var/lib/sftpgo/certs/sftpgo.com.crt",
-        "certificate_key_file": "/var/lib/sftpgo/certs/sftpgo.com.key",
-        .....
-```
-
-Alternatively (recommended), you can use environment variables by creating the file `/etc/sftpgo/env.d/httpd.env` with the following content.
-
-```shell
-SFTPGO_HTTPD__BINDINGS__0__PORT=9443
-SFTPGO_HTTPD__BINDINGS__0__ENABLE_HTTPS=1
-SFTPGO_HTTPD__BINDINGS__0__CERTIFICATE_FILE="/var/lib/sftpgo/certs/sftpgo.com.crt"
-SFTPGO_HTTPD__BINDINGS__0__CERTIFICATE_KEY_FILE="/var/lib/sftpgo/certs/sftpgo.com.key"
-```
-
-Restart SFTPGo to apply the changes. The HTTPS service is now available on port `9443`.
-
-## Enable HTTPS for WebDAV service
-
-You can open the SFTPGo configuration file, search for the `webdavd` section and change it as follow.
-
-```json
-  "webdavd": {
-    "bindings": [
-      {
-        "port": 10443,
-        "address": "",
-        "enable_https": true,
-        "certificate_file": "/var/lib/sftpgo/certs/sftpgo.com.crt",
-        "certificate_key_file": "/var/lib/sftpgo/certs/sftpgo.com.key",
-        ...
-```
-
-Alternatively (recommended), you can use environment variables by creating the file `/etc/sftpgo/env.d/webdavd.env` with the following content.
-
-```shell
-SFTPGO_WEBDAVD__BINDINGS__0__PORT=10443
-SFTPGO_WEBDAVD__BINDINGS__0__ENABLE_HTTPS=1
-SFTPGO_WEBDAVD__CERTIFICATE_FILE="/var/lib/sftpgo/certs/sftpgo.com.crt"
-SFTPGO_WEBDAVD__CERTIFICATE_KEY_FILE="/var/lib/sftpgo/certs/sftpgo.com.key"
-```
-
-Restart SFTPGo to apply the changes. WebDAV is now availble over HTTPS on port `10443`.
-
-## Enable explicit FTP over TLS
-
-You can open the SFTPGo configuration file, search for the `ftpd` section and change it as follow.
-
-```json
-  "ftpd": {
-    "bindings": [
-      {
-        "port": 2121,
-        "address": "",
-        "apply_proxy_config": true,
-        "tls_mode": 1,
-        "certificate_file": "/var/lib/sftpgo/certs/sftpgo.com.crt",
-        "certificate_key_file": "/var/lib/sftpgo/certs/sftpgo.com.key",
-        ...
-```
-
-Alternatively (recommended), you can use environment variables by creating the file `/etc/sftpgo/env.d/ftpd.env` with the following content.
-
-```shell
-SFTPGO_FTPD__BINDINGS__0__PORT=2121
-SFTPGO_FTPD__BINDINGS__0__TLS_MODE=1
-SFTPGO_FTPD__BINDINGS__0__CERTIFICATE_FILE="/var/lib/sftpgo/certs/sftpgo.com.crt"
-SFTPGO_FTPD__BINDINGS__0__CERTIFICATE_KEY_FILE="/var/lib/sftpgo/certs/sftpgo.com.key"
-```
-
-Restart SFTPGo to apply the changes. FTPES service is now available on port `2121` and TLS is required for both control and data connection (`tls_mode` is 1).
+To manage certificates outside SFTPGo, obtain them with a client such as [Certbot](https://certbot.eff.org/){:target="_blank"}, set `certificate_file` and `certificate_key_file` on the bindings, and reload SFTPGo after each renewal, for example from a Certbot deploy hook running `systemctl reload sftpgo`: the reload loads the new certificate files without interrupting the service. Alternatively, terminate TLS on a load balancer or reverse proxy in front of SFTPGo.
