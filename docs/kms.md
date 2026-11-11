@@ -39,7 +39,7 @@ The following cloud KMS providers are supported via the KMS plugin:
 - AWS KMS
 - Azure Key Vault
 - HashiCorp Vault
-- Oracle Key Vault
+- OCI Vault
 
 All cloud providers that offer managed identity (Google Cloud, AWS, Azure, Oracle) are supported through their respective default credential chains.
 

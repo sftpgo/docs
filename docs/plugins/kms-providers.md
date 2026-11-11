@@ -1,5 +1,5 @@
 ---
-description: "Encrypt SFTPGo secrets with cloud KMS: Google Cloud KMS, AWS KMS, Azure Key Vault, HashiCorp Vault, or Oracle Key Vault. Managed identity supported."
+description: "Encrypt SFTPGo secrets with cloud KMS: Google Cloud KMS, AWS KMS, Azure Key Vault, HashiCorp Vault, or OCI Vault. Managed identity supported."
 ---
 
 # Cloud KMS Providers
@@ -14,7 +14,7 @@ The KMS plugin adds support for cloud-based Key Management Services to SFTPGo. F
 | AWS KMS | `awskms://` | Yes (IAM roles, instance profiles) |
 | Azure Key Vault | `azurekeyvault://` | Yes (Azure Managed Identity) |
 | HashiCorp Vault | `hashivault://` | N/A |
-| Oracle Key Vault | `ocikeyvault://` | Yes (Instance Principal) |
+| OCI Vault | `ocikeyvault://` | Yes (Instance Principal) |
 
 ## How secrets are encrypted
 
@@ -109,7 +109,7 @@ Requires the following environment variables:
 - `VAULT_SERVER_URL` — Vault server address
 - `VAULT_SERVER_TOKEN` — authentication token
 
-### Oracle Key Vault
+### OCI Vault
 
 ```shell
 SFTPGO_KMS__SECRETS__URL="ocikeyvault://ocid1.key.oc1..example"
@@ -122,7 +122,11 @@ SFTPGO_PLUGINS__0__CMD="/usr/bin/sftpgo-plugin-kms"
 SFTPGO_PLUGINS__0__AUTO_MTLS=1
 ```
 
+`SFTPGO_PLUGIN_KMS_OCI_ENDPOINT` is the cryptographic endpoint of the vault that holds the key, shown in the vault details of the OCI Console.
+
 By default, the plugin uses Instance Principal authentication (Oracle's managed identity). To use API key authentication instead, append `?auth_type_api_key=1` to the KMS secrets URL (e.g., `ocikeyvault://ocid1.key.oc1..example?auth_type_api_key=1`).
+
+:information_source: The OCI SDK protects the vault with a circuit breaker: when most requests fail with throttling or server errors, every encryption and decryption fails immediately for 30 seconds, so the secrets encrypted with the key, such as storage credentials, are unavailable during that time. To disable it, set `OCI_SDK_DEFAULT_CIRCUITBREAKER_ENABLED=false` and pass it to the plugin with `SFTPGO_PLUGINS__0__ENV_VARS=OCI_SDK_DEFAULT_CIRCUITBREAKER_ENABLED`.
 
 ## Notes
 
