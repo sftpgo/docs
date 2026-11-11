@@ -85,6 +85,18 @@ The command must be able to receive the Let's Encrypt check. The `sftpgo` user c
 
 Domains saved in the WebAdmin take precedence over the configuration file.
 
+## Using the certificate in other services
+
+The `acme export` command writes the certificate SFTPGo obtained from Let's Encrypt to files that other services on the server can use:
+
+```shell
+sudo -u sftpgo sftpgo acme export -c /etc/sftpgo
+```
+
+It writes `<domain>.crt`, with the certificate chain, and `<domain>.key`, readable only by the `sftpgo` user, into the `certs_path` directory of the [`acme` section](../config-file.md#acme), or into the directory set with `--dir`. The files are named after the certificate domains, for example `sftpgo.example.com.crt`. Run the command as the `sftpgo` user: with a SQLite database, running it as root can create database files the service cannot write.
+
+Renewals update the certificate stored by SFTPGo, not the files. Run the command periodically: it rewrites the files only when the certificate changes, and exits with `0` when it wrote them, `2` when they already hold the certificate, `1` on errors. Reload the services that use the files only when it exits with `0`. On a cluster, run it on each node that needs the files.
+
 ## Using an existing web server
 
 If a web server already listens on port `80`, SFTPGo can write the challenge files into a directory that this web server publishes, instead of answering the check itself. Set the web root in the configuration file, for example in `/etc/sftpgo/env.d/acme.env`:
