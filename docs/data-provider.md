@@ -8,9 +8,11 @@ description: "Initialize and manage the SFTPGo data provider. Supports SQLite, P
 
 What you do need to provide yourself:
 
-- **PostgreSQL, MySQL, CockroachDB**: create the empty database (or schema) and a user with sufficient privileges before starting SFTPGo.
+- **PostgreSQL, MySQL/MariaDB, CockroachDB**, including compatible databases and the managed services of AWS, Azure and Google Cloud: create the empty database (or schema) and a user with sufficient privileges before starting SFTPGo. For credentials that rotate, such as AWS RDS/Aurora IAM authentication or Microsoft Entra ID, see [`password_provider`](config-file.md#data-provider).
 - **SQLite**: the database file is created automatically.
 - **Memory and bolt**: no database to create. After an SFTPGo upgrade the existing data may be migrated automatically on first startup.
+
+The memory and bolt providers load every object of a type to list it or back it up, and serve a single instance: for a large configuration use SQLite (single instance), PostgreSQL, MySQL/MariaDB or CockroachDB, or a compatible database, and for instances sharing a data provider PostgreSQL, MySQL/MariaDB or CockroachDB, or a compatible one.
 
 For step-by-step setup instructions for each database, see [Configuration examples](configuration-examples.md#database-providers).
 
@@ -37,6 +39,20 @@ With `update_mode = 0` (the default) running `initprovider` is harmless — it j
 
 :warning: Some data providers (e.g. MySQL and CockroachDB) do not support schema changes within a transaction, so a forcibly-aborted migration can leave the schema in an inconsistent state. CockroachDB also does not implement `pg_advisory_lock`, which means migrations cannot be serialized at the database level: make sure only one SFTPGo instance runs migrations against CockroachDB at a time — either by starting instances sequentially, or by setting `update_mode` to `1` on every instance and running `initprovider` from a single operator job.
 
+## Backups and restores
+
+A backup, or dump, is a provider-independent JSON document with the objects of the requested scopes: users, groups, folders, admins and so on. It is produced by the `dumpdata` REST API, by the "Maintenance" section of the WebAdmin, by the periodic backup and by the backup [event action](eventmanager.md), and restored by the `loaddata` REST API, by the WebAdmin and by `initprovider`.
+
+With PostgreSQL, MySQL, CockroachDB and SQLite in WAL mode, the default, a backup reflects a single point in time, also while the configuration keeps changing. A backup saved to a file on the server appears under its name once it is complete.
+
+A backup and a restore can be limited to some types of data: select them under "Data to include" in the WebAdmin, or pass `scopes`, comma separated, to `dumpdata` and `loaddata`. A restore of selected types takes from the backup those types only; restore the types the selected ones reference, such as the groups and folders of the users, unless they already exist.
+
+The WebAdmin restore runs in the background: the "Maintenance" page shows its progress and then its outcome. With the REST API, set `async=true` on `loaddata` to restore in the background and poll the returned task: a synchronous restore of a large backup can outlast the timeout of the client or of a proxy in front of SFTPGo. One restore runs at a time on an instance, and across the instances sharing a data provider: a restore requested meanwhile is refused.
+
+A restore accepts a backup of up to 20 MB. For a larger file raise the limit with the `SFTPGO_HOOK__HTTPD_MAX_RESTORE_SIZE` environment variable, described under [HTTP server limits](env-vars.md#http-server-limits), on the instance that performs the restore: the same limit applies to the REST API, the WebAdmin and `initprovider`. A backup carries every field of each object, so size the limit on the backups the server produces: 20,000 users with three virtual folders each, and their 60,000 folders, take about 70 MB. A restore keeps the backup in memory while it runs.
+
+A restore stops at the first object the server refuses to save, such as a user referencing a group that is neither in the backup nor already defined, and keeps what it restored before: correct the object and run the restore again. A file that is not a valid backup is refused before anything is restored.
+
 ## Loading a dump from the command line
 
 `initprovider` can restore a provider dump — the JSON produced by the `dumpdata` REST API or from the "Maintenance" section of the WebAdmin — and then exit, so an instance can be seeded or refreshed without starting the service. The schema work runs first, so a single command initializes an empty database and populates it:
@@ -53,8 +69,6 @@ The path must be absolute. Each flag can also be set through the matching enviro
 | `--loaddata-mode` | `SFTPGO_LOADDATA_MODE` | `0` adds new objects and updates existing ones, `1` adds new objects and keeps existing ones as they are. Default `1`. |
 | `--loaddata-clean` | `SFTPGO_LOADDATA_CLEAN` | Delete the file after a successful load. Default `false`. |
 | `--loaddata-prune` | `SFTPGO_LOADDATA_PRUNE` | Delete the objects the dump does not contain. Default `false`. |
-
-A restore accepts a dump of up to 20 MB. For a larger file raise the limit with the `SFTPGO_HOOK__HTTPD_MAX_RESTORE_SIZE` environment variable, described under [HTTP server limits](env-vars.md#http-server-limits), on the instance that performs the restore: the same limit applies to the REST API and the WebAdmin.
 
 :warning: A dump holds the whole configuration, including password hashes and the KMS-encrypted secrets, so protect the file and the channel that carries it as you would the database itself.
 

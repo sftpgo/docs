@@ -80,9 +80,9 @@ Manage all four lists from the WebAdmin **IP Manager => IP Lists** page, selecti
 
 IP list entries are part of the provider dump produced by `dumpdata` and are restored by `loaddata`, so an ordinary backup carries the allow list, the trusted list, the defender rules and the rate limiters safe list along with everything else.
 
-A dump carries up to 60000 entries, counted across the four lists together. Past that the dump fails with an explicit error, so a backup either carries every entry or does not complete. To keep backing up the rest of the configuration on such a deployment, request the other scopes, for example `GET /dumpdata?scopes=users,folders,groups,admins,api_keys,shares,actions,rules,roles,configs,license`, and manage the IP lists separately.
+With the SQL data providers a dump carries every entry. The bolt and memory providers dump, and prune with `--loaddata-prune`, up to 60000 entries, counted across the four lists together. Past that the operation fails with an explicit error, so a backup either carries every entry or does not complete. To keep backing up the rest of the configuration on such a deployment, leave out the IP lists: clear them under "Data to include" in the WebAdmin, or request the other scopes, for example `GET /dumpdata?scopes=users,folders,groups,admins,api_keys,shares,actions,rules,roles,configs,license`, and manage the IP lists separately.
 
-:information_source: A dump with many entries can exceed the 20 MB a restore accepts by default. Raise it with `SFTPGO_HOOK__HTTPD_MAX_RESTORE_SIZE`, in MB, on the instance performing the restore.
+:information_source: A dump with many entries can exceed the size a restore accepts by default: see [Backups and restores](data-provider.md#backups-and-restores) to raise it.
 
 ## Example: default-deny SFTP from a curated list
 
