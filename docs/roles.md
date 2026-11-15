@@ -20,11 +20,11 @@ A **role** is a named label. It is assigned to users and administrators and, wit
 | **Users** | All users, with or without a role | The users carrying the same role; the users it creates or updates receive its role |
 | **Groups and virtual folders** | All of them | All of them, or the ones carrying its role once the role [isolates its resources](#resource-isolation) |
 | **Connections, event search** | All | Filtered to its role |
-| **Wildcard `*` permission** | Allowed | Refused: the save fails with a validation error |
+| **Wildcard `*` and `scim` permissions** | Allowed | Refused: the save fails with a validation error |
 
 ## Permission model
 
-Every permission of the [admin permissions](admin-permissions.md) reference except `*` can be granted to a role administrator. The role scopes what each permission reaches:
+Every permission of the [admin permissions](admin-permissions.md) reference except `*` and `scim` can be granted to a role administrator. The role scopes what each permission reaches:
 
 | Permission | Scope for a role administrator |
 | ---------- | ------------------------------------ |

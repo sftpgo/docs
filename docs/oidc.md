@@ -15,8 +15,9 @@ OIDC can be configured from the [WebAdmin UI](#configuration-from-the-webadmin-u
 3. The user authenticates with the IdP.
 4. The IdP redirects back to SFTPGo with an authorization code.
 5. SFTPGo exchanges the code for tokens, validates the ID token (signature, nonce, expiration), and extracts the configured claims.
-6. If an [Event Manager](eventmanager.md) rule with an IdP login trigger is configured, it executes (e.g., to create or update the account automatically).
-7. SFTPGo looks up the user or admin by the mapped username and establishes a session.
+6. With [account binding](#account-binding), SFTPGo selects the account bound to the identity, or checks the account named by the mapped username.
+7. If an [Event Manager](eventmanager.md) rule with an IdP login trigger is configured, it executes (e.g., to create or update the account automatically).
+8. SFTPGo loads the user or admin and establishes a session.
 
 SFTPGo uses [OpenID Connect Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html){:target="_blank"} — it appends `/.well-known/openid-configuration` to the configured `config_url` to automatically discover the provider's endpoints.
 
@@ -43,6 +44,7 @@ Each form field maps to a configuration parameter:
 | Client Secret | `client_secret` |
 | Redirect base URL | `redirect_base_url` |
 | Username claim | `username_field` |
+| Identity claim | `identity_field` |
 | Role claim | `role_field` |
 | Admin role values | `role_values` |
 | User role values | `user_role_values` |
@@ -54,6 +56,8 @@ Each form field maps to a configuration parameter:
 | Custom claims | `custom_fields` |
 | UserInfo claims | `query_userinfo` |
 | Verified email | `require_verified_email` |
+| SCIM deprovisioning | `scim.enabled` |
+| SCIM username | `scim.username_attribute` |
 
 Claim fields take the claim name as it appears in the token, for example `preferred_username`. Comma-separated fields — scopes, role values, custom claims — take bare values, for example `admin`.
 
@@ -73,13 +77,56 @@ Claim fields take the claim name as it appears in the token, for example `prefer
 
 ### Choosing the username claim
 
-The `username_field` claim is the identity key: SFTPGo grants access to the account matching its value. Choose a claim your Identity Provider guarantees to be **unique and stable** for each identity:
+`username_field` names the SFTPGo account. Without [account binding](#account-binding) it is also the identity key: SFTPGo grants access to the account matching its value, so choose a claim your Identity Provider guarantees to be **unique and stable** for each identity:
 
 - `sub` is the claim the OpenID Connect specification itself guarantees to be unique within the issuer and never reassigned. Using it means provisioning SFTPGo accounts named after the provider-assigned identifier.
 - `preferred_username` works well when the provider enforces its uniqueness: Keycloak maps it to the realm username, Microsoft Entra ID to the User Principal Name. The specification leaves its uniqueness to the provider, so verify your provider's policy.
 - `email` works well when the provider guarantees it is unique. Enable [`require_verified_email`](#verified-email) to accept it only when the provider asserts the address is verified.
 
-:warning: A claim value shared by two identities, or reassigned to a new person (e.g., a recycled email address or User Principal Name), grants access to the SFTPGo account mapped to that value. Choose a claim users are unable to set for themselves.
+With account binding, the identity claim decides which account a login reaches and `username_field` only names the account at its first login: a readable claim such as `email` or `preferred_username` serves as username even when the provider reassigns its values over time.
+
+The account name becomes part of storage paths, so it accepts the characters valid in a path component. When the provider's username claim carries others, such as the `|` of Auth0 identifiers or `DOMAIN\user`, use a claim such as `email` as `username_field` and the provider identifier as `identity_field`.
+
+With an email address or a User Principal Name as username, set [`naming_rules`](config-file.md#data-provider) to `7`: identity providers compare these values without regard to case, and `7` lowercases the names, so that `User@example.com` and `user@example.com` reach the same account.
+
+:warning: Without account binding, a claim value shared by two identities, or reassigned to a new person (e.g., a recycled email address or User Principal Name), grants access to the SFTPGo account mapped to that value. Choose a claim users are unable to set for themselves, or enable account binding.
+
+### Account binding
+
+`identity_field` names a claim carrying an immutable identifier of the person, such as `sub`. When it is set, each account is bound to the value of that claim, and the claim decides which account a login reaches:
+
+- The first login binds the account named by `username_field`, including an account the [Event Manager or the pre-login hook](#account-provisioning) creates at that login.
+- Later logins reach the bound account whatever `username_field` carries: after a rename in the Identity Provider the person keeps the account, with its name, files and settings.
+- A login whose username maps to an account bound to another identity is refused before the Event Manager rule or the pre-login hook runs: a reassigned username or email address does not reach the account of the previous holder.
+
+Users and admins are bound separately, so one identity can own a user and an admin. A login whose token lacks the identity claim, or carries a value other than a string or an integer, is refused.
+
+**Choosing the claim.** Use an identifier the provider never changes or reassigns. `sub` is the standard choice: the specification guarantees it within the issuer. Microsoft Entra ID issues a different `sub` for each application: use `oid`, the object ID, which stays the same across applications and is the value [SCIM](scim.md) can send. A username or an email address changes over time, and the binding refuses the person after each change. The same claim can serve as both `identity_field` and `username_field`: the account is then named after the identifier.
+
+**Accounts without identity.** An account that has no identity yet, because it existed when `identity_field` was set, was created before the person's first login or was unlinked, is reached by its name at the next login, which binds it. A disabled or expired account without identity is refused instead of bound: enable it or delete it. [SCIM](scim.md) acts on bound accounts only.
+
+**Unlink.** The identity is shown on the user and admin pages. **Unlink identity**, in the users and admins lists or through the [REST API](rest-api.md), clears it, and the next login binds the account again. With [`token_validation`](config-file.md#http-server) set to `2` the web sessions of the account end at the next request; otherwise its OpenID Connect sessions end at their next renewal with the Identity Provider. Unlink an account:
+
+- when the Identity Provider issues new identifiers, for example users recreated, or an Entra application recreated while using `sub`;
+- after changing `identity_field` or the Identity Provider: every bound account is refused until it is unlinked;
+- to give the account to another person.
+
+Refused logins are logged with the account name, the stored identity and the received one.
+
+**Pre-login hook.** The hook receives the name of the bound account, and the identity claim among the [custom fields](#custom-fields) when the claim is listed in `custom_fields`. A hook that returns an account with a different name gets that account bound after the same check: when that account is bound to another identity the login is refused, after the hook has written it, so a hook that maps names checks the identity itself.
+
+:warning: The binding protects an account while it exists. Deleting an account leaves its files on the storage, and a new account with the same name reaches them when its home directory is derived from the name. Derive the paths from the identity claim, for example `{{.IDPFields.sub}}` with `sub` in `custom_fields`, or delete the files together with the account.
+
+### Several Identity Providers
+
+Each HTTP binding authenticates against one OpenID Connect provider. To let people sign in through several Identity Providers, configure an identity broker as that provider, for example Keycloak identity brokering, Auth0 connections, or the external Identity Providers of Okta or Microsoft Entra ID. With account binding, set `identity_field` to the identifier the broker assigns, usually `sub`:
+
+- a broker that links the upstream identities of a person to one user issues one identifier, and the person reaches the same account through any of the providers;
+- a broker that issues one identifier per upstream identity gives the person one account per provider.
+
+Configure the broker to link identities on verified attributes: a link on an unverified email address lets one person reach the account of another. [SCIM](scim.md) revocations reach SFTPGo when the broker sends them.
+
+Bindings defined in the [configuration file](config-file.md#oidc) can also use one provider each, for example one for the WebClient and another for the WebAdmin. When two providers reach the same accounts, each account stays bound to the provider of its first login, and the providers must issue distinct identifiers.
 
 ### Role mapping
 
@@ -108,6 +155,8 @@ Implicit roles are useful when the IdP does not provide role claims or when you 
 | Parameter | Default | Description |
 | ----------- | --------- | ------------- |
 | `scopes` | `openid, profile, email` | OAuth2 scopes to request. The `openid` scope is mandatory. Add custom scopes if your IdP provides additional claims. |
+| `identity_field` | — | ID token claim with an immutable identifier, e.g. `sub`, that binds each account to one identity. See [Account binding](#account-binding). |
+| `scim` | — | SCIM 2.0 endpoint through which the Identity Provider disables accounts. See [SCIM deprovisioning](scim.md). |
 | `custom_fields` | — | Custom ID token claim fields to pass to the pre-login hook and Event Manager. See [Custom fields](#custom-fields). |
 | `max_age` | — | Maximum allowed seconds since the user last actively authenticated. Forces re-authentication if exceeded. Set to `0` to always force re-authentication. If empty, the IdP's default policy applies. |
 | `prompt` | — | Controls the IdP's authentication/consent behavior. Common values: `none`, `login`, `consent`, `select_account`. Space-delimited. |
@@ -128,7 +177,7 @@ Implicit roles are useful when the IdP does not provide role claims or when you 
 
 ## Account provisioning
 
-The mapped username must correspond to an existing SFTPGo user or admin. If the account does not exist at login time, authentication fails. There are two ways to automatically provision accounts:
+The login reaches an existing SFTPGo user or admin: the account named by the mapped username or, with [account binding](#account-binding), the account bound to the identity. If no account exists at login time, authentication fails. There are two ways to automatically provision accounts:
 
 ### Event Manager (recommended)
 
@@ -181,7 +230,7 @@ OpenID Connect authenticates the **web session** only. The mapped account is a r
 - A user with a password and/or public keys can connect over SSH/SFTP, FTP and WebDAV when the corresponding protocol and login method are allowed.
 - A user with a password can also sign in to the WebClient through the password login form when the `password` login method is allowed for HTTP.
 
-:warning: These credentials are stored in SFTPGo and follow the SFTPGo account lifecycle, not the Identity Provider's: disabling, locking or deleting the account in the IdP does not revoke them. The user keeps working over the allowed protocols until the SFTPGo account is updated.
+:warning: These credentials are stored in SFTPGo and follow the SFTPGo account lifecycle, not the Identity Provider's: disabling, locking or deleting the account in the IdP does not revoke them, unless [SCIM deprovisioning](scim.md) disables the SFTPGo account. Otherwise the user keeps working over the allowed protocols until the SFTPGo account is updated.
 
 ### Restrict an account to OIDC only
 
@@ -199,6 +248,7 @@ Applying these as group settings enforces the policy across many accounts at onc
 
 SFTPGo does not poll the Identity Provider, so revoking an account that already has local credentials requires one of:
 
+- [SCIM deprovisioning](scim.md): the IdP disables the account when the person is unassigned, suspended or deactivated. It acts on the accounts bound to the identity, that is the accounts used at least once through the IdP.
 - Disable (set the status to inactive) or delete the account through the [REST API](rest-api.md), driven by your IdP's user-lifecycle automation.
 - Gate access at login with an **Identity Provider logins** Event Manager rule or a [pre-login hook](dynamic-user-mod.md). These run at OIDC login time, so combine them with the restrictions above when the account also allows SSH/FTP/WebDAV, otherwise direct protocol logins bypass the check.
 
@@ -229,9 +279,9 @@ The login page reports the reason a login was refused, and the SFTPGo log carrie
 | Message on the login page | Cause |
 | ------------------------- | ----- |
 | Failed to exchange OpenID token | The Identity Provider refused the token request, or the UserInfo query failed when [`query_userinfo`](#userinfo-claims) is enabled. The log carries the provider's own message. |
-| Invalid OpenID token | The claim configured as `username_field` carries no value, or the identity authenticated longer ago than `max_age` allows. |
+| Invalid OpenID token | The claim configured as `username_field` or `identity_field` carries no value, or the identity authenticated longer ago than `max_age` allows. |
 | Incorrect OpenID role | The identity's role claim authorizes the other login page, or its value is missing from `role_values`/`user_role_values`. See [Role mapping](#role-mapping). |
-| Failed to get user associated with OpenID token | The mapped username has no SFTPGo account yet. See [Account provisioning](#account-provisioning). |
+| Failed to get user associated with OpenID token | The mapped username has no SFTPGo account yet, see [Account provisioning](#account-provisioning). With [account binding](#account-binding): the account is bound to a different identity, or it has no identity and is disabled or expired. |
 | The email address is not verified | `require_verified_email` is enabled and the provider asserts no verified address. See [Verified email](#verified-email). |
 
 An invalid redirect URI is reported by the Identity Provider, before the browser returns to SFTPGo: check the URI registered with the provider against the one built from [`redirect_base_url`](#required-settings).

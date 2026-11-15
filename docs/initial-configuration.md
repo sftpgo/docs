@@ -40,8 +40,8 @@ SFTPGo automatically creates the home directory when the user logs in for the fi
 Connect with any SFTP client. Here we use the `sftp` CLI:
 
 ```shell
-$ sftp -P 2022 nicola@127.0.0.1
-nicola@127.0.0.1's password:
+$ sftp -P 2022 username@127.0.0.1
+username@127.0.0.1's password:
 Connected to 127.0.0.1.
 sftp> put file.txt
 Uploading file.txt to /file.txt

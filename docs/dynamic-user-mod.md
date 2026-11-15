@@ -34,7 +34,7 @@ If an error happens while executing the hook then login will be denied.
 
 The pre-login hook is executed even if an external authentication hook is defined in the following cases:
 
-- for SFTPGo users (not admins) authenticating with an external identity provider such as OpenID Connect, the hook runs after a successful authentication against the identity provider, so that you can create or update the SFTPGo user matching the authenticated one.
+- for SFTPGo users (not admins) authenticating with an external identity provider such as OpenID Connect, the hook runs after a successful authentication against the identity provider, so that you can create or update the SFTPGo user matching the authenticated one. With [account binding](oidc.md#account-binding), the hook receives the name of the account bound to the identity.
 - if FTP allows both encrypted and plain text sessions, the hook also runs after the FTP `USER` command of a session that has not switched to TLS yet. If the returned user has `ftp_security` set to `1`, the client is told that TLS is required and the session is closed before it can send a password.
 
 You can disable the hook on a per-user basis.

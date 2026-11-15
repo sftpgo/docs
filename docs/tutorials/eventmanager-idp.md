@@ -9,7 +9,7 @@ An OpenID Connect Identity Provider (IdP) such as Keycloak, Microsoft Entra ID o
 ## How it works
 
 1. The user clicks "Sign in with OpenID" on the Web Client login page and authenticates with the IdP.
-2. SFTPGo validates the ID token and reads the username from the configured claim.
+2. SFTPGo validates the ID token and reads the username from the configured claim. With [account binding](../oidc.md#account-binding), the account bound to the identity takes precedence over the username.
 3. A rule with the **Identity Provider logins** trigger runs the **Identity Provider account check** action: the action renders a JSON user template with the data of the token and creates the user, or updates it when it exists.
 4. SFTPGo loads the user and opens the session.
 
@@ -18,7 +18,8 @@ Provisioned users appear in the users list like any other user.
 ## Prerequisites
 
 - OpenID Connect configured from the configuration file, environment variables or the WebAdmin under **Server Manager > Configurations > OpenID Connect**. See [OpenID Connect](../oidc.md).
-- The claim set as `username_field` names the SFTPGo account. Choose it before the first user is provisioned: accounts are stored under its value, and a different claim later means different account names. See [Choosing the username claim](../oidc.md#choosing-the-username-claim).
+- The claim set as `username_field` names the SFTPGo account. Choose it before the first user is provisioned: accounts are stored under its value, and without account binding a different claim later means different account names. See [Choosing the username claim](../oidc.md#choosing-the-username-claim).
+- Recommended: set `identity_field` for [account binding](../oidc.md#account-binding). A person renamed in the IdP keeps the same account, a name reassigned to another person does not reach the account of the previous holder, and a later change of `username_field` leaves the bound accounts as they are.
 
 :warning: With provisioning enabled, every identity the IdP authenticates for SFTPGo gets an account. Limit who can sign in: restrict the client on the IdP side to the intended users or groups, or set `user_role_values` so that only identities carrying a given role claim log in. See [Role mapping](../oidc.md#role-mapping).
 
@@ -37,7 +38,7 @@ In **User template** enter the JSON of the user to create. This template creates
 }
 ```
 
-- `username` must be `{{toJson .Name}}`: `.Name` is the username read from the ID token, and the login looks up exactly that account.
+- `username` is `{{toJson .Name}}`: `.Name` is the account name the login resolved, the username read from the ID token or, with account binding, the name of the account bound to the identity. The action writes that account, and refuses the login when the template renders another username, logging both names.
 - `status` is `1` for an active user.
 - `home_dir` is the root directory of the user, here `/srv/sftpgo/data/<username>`: `filePathJoin` builds the path and `toJson` quotes it.
 - `permissions` grants every operation on `/`.
@@ -79,6 +80,8 @@ The **Mode** of the action decides what happens at the logins after the first:
 - **Create if it doesn't exist**: the template is rendered for a username without an account, once. From then on the account is managed in SFTPGo and the IdP authenticates it.
 
 Choose the first when the IdP is the source of truth for storage and group membership, the second when administrators tune accounts after their creation.
+
+:information_source: With [SCIM deprovisioning](../scim.md), **Create or update** also enables again, at the next login, an account that SCIM disabled for a person later assigned again. With **Create if it doesn't exist** that account stays disabled until an administrator enables it.
 
 :information_source: Groups combine the two: let the template assign the user to a group and set permissions, quota or virtual folders on the group. The template stays the same and the changes survive the next login. The groups named in a template must exist: the action creates users, not groups.
 

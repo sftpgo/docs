@@ -31,6 +31,7 @@ A super administrator is configured by granting the wildcard permission `*`, whi
 | `manage_defender` | Remove entries from the dynamic blocklist. |
 | `view_events` | View and search filesystem and provider events. |
 | `disable_mfa` | Disable two-factor authentication for users. Resetting two-factor authentication on another administrator account requires the wildcard `*`. |
+| `scim` | Disable, through the [SCIM endpoint](scim.md), the users and administrators the identity provider deprovisions. It serves the SCIM endpoint only, is granted to administrators without a role, and is offered when the license includes SCIM. |
 
 Features without a dedicated permission — admin management, role management, Event Manager rules and actions, system configuration sections (bindings, email, branding, ...), IP allow/deny lists, API keys, retention checks, metadata checks — require the wildcard `*`.
 
@@ -89,6 +90,7 @@ A few combinations recur often:
 - **Group catalog steward** — `view_groups` + `manage_groups` + `view_folders`, optionally `del_groups`. Curates the group catalog; cannot manage users directly.
 - **Folder catalog steward** — `view_folders` + `manage_folders`, optionally `del_folders`. Curates the folder catalog only.
 - **Provisioning automation** — `add_users` alone, with the administrator groups configured. The auto-apply step attaches the configured groups; the bot creates users without listing the catalog.
+- **SCIM deprovisioning** — `scim` alone, on a local administrator with password authentication disabled. Its API key, stored in the identity provider, then reaches the [SCIM endpoint](scim.md) only.
 
 ## Where to grant permissions
 

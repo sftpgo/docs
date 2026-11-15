@@ -255,7 +255,7 @@ Access can be limited to specific weekly time windows. Each period defines a day
 
 ## When account changes take effect
 
-An account is loaded from the data provider at login, with the settings of the [groups](groups.md) it belongs to merged in, and the session keeps those settings for as long as it lasts, which can be long after a change; an operation already authorized is not authorized again while it runs. [`token_validation`](config-file.md#http-server) governs whether a Web Client, WebAdmin or REST API token issued before a change stays valid.
+An account is loaded from the data provider at login, with the settings of the [groups](groups.md) it belongs to merged in, and the session keeps those settings for as long as it lasts, which can be long after a change; an operation already authorized is not authorized again while it runs. [`token_validation`](config-file.md#http-server) governs whether a Web Client, WebAdmin or REST API token issued before a change stays valid. An OIDC session reloads the account when it is renewed with the Identity Provider, at the expiration of the IdP token.
 
 Deleting a user through the WebAdmin or the REST API closes the sessions it has open. Updating an account leaves its sessions open unless the update asks otherwise: the WebAdmin user page offers **Disconnect the user after the update**, and the REST API accepts `PUT /users/{username}?disconnect=1`. Changing a group has no equivalent option. Active sessions can be closed at any time from the Connections page or through the REST API. In a cluster, a session served by another instance is closed through a request to that [instance](config-file.md#node).
 

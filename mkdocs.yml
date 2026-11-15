@@ -72,6 +72,7 @@ nav:
     - 'HTTPFs': httpfs.md
   - 'Authentication & SSO':
     - 'OpenID Connect': oidc.md
+    - 'SCIM Deprovisioning': scim.md
     - 'LDAP / Active Directory': plugins/ldap-auth.md
     - 'Two-factor Authentication': tutorials/two-factor-authentication.md
   - 'Event Manager':
