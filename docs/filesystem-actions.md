@@ -137,7 +137,7 @@ Encrypts or decrypts files using PGP-compatible encryption. Supports both passwo
 When using a key pair:
 
 - **Encryption**: the public key is required. If a private key is also provided, it is used to **sign** the encrypted output.
-- **Decryption**: the private key is required. If a public key is also provided, it is used to **verify** the signature.
+- **Decryption**: the private key is required. If a public key is also provided, it is used to **verify** the signature: the action succeeds for a file signed with the matching private key and fails for an unsigned file or a file signed with another key.
 
 ### Keys and profile
 

@@ -18,7 +18,7 @@ This setup ensures end-to-end file security with minimal manual intervention.
 PGP actions require either a password or a key pair. When using a key pair:
 
 - For **encryption**, the public key is required. If a private key is also provided, it is used for signing.
-- For **decryption**, the private key is required. If a public key is also provided, it is used for signature verification.
+- For **decryption**, the private key is required. If a public key is also provided, it is used for signature verification, and the file must be signed with the matching private key.
 
 ## Example: Automatic Encryption After Upload
 
