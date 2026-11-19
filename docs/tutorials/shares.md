@@ -159,7 +159,7 @@ When configured at the group level, both lists are inherited additively by group
 
 :information_source: Both lists are checked against the path being shared, not against its content. With `/sensitive` denied, the user can still share `/`, and that share serves `/sensitive` too. To keep a subtree out of every share, use **Allowed share paths** to limit sharing to directories that do not contain it, or deny its parent directories as well.
 
-:information_source: Both filters match the virtual path of the share. A symbolic link placed beneath a shareable path is dereferenced, as on every other protocol, so its target is served through the share. Where these filters must hold, keep symbolic-link creation disabled — its default [`symlink_mode`](../config-file.md#symbolic-links-and-permissions) — and provision the shareable subtrees accordingly.
+:information_source: Both filters match the virtual path of the share. A symbolic link placed beneath a shareable path is dereferenced, as on every other protocol, so its target is served through the share. Where these filters must hold, provision the shareable subtrees without links leading elsewhere, see [Symbolic links and permissions](../config-file.md#symbolic-links-and-permissions).
 
 :warning: Tightening either filter takes effect immediately, including for shares that already exist: if a previously-shared path is no longer allowed (or is now denied), the share reads as missing until the filter is relaxed or the share is removed.
 

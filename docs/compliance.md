@@ -32,7 +32,7 @@ SFTPGo provides security capabilities that can help organizations meet the requi
 | Authentication | Password, SSH public key, TLS client certificate, keyboard-interactive, and multi-step authentication (e.g., public key + password). |
 | Multi-factor authentication | TOTP-based [two-factor authentication](tutorials/two-factor-authentication.md) compatible with standard authenticator apps. |
 | Single Sign-On | [OpenID Connect](oidc.md) integration with Microsoft Entra ID, Google, Okta, Auth0, Keycloak, and others. [LDAP/Active Directory](plugins/ldap-auth.md) authentication with group mapping. |
-| Least privilege | Granular per-user and per-directory permissions (list, download, upload, overwrite, delete, create directories, rename, symlink, chmod). Users are restricted to their home directory. |
+| Least privilege | Granular per-user and per-directory permissions (list, download, upload, overwrite, delete, create directories, rename, chmod). Users are restricted to their home directory. |
 | Role-based access | [Groups](groups.md) for policy inheritance, [Roles](roles.md) for delegated administration. |
 | IP-based restrictions | Per-user and global IP allow/deny lists. [GeoIP filtering](plugins/geoip-filter.md) by country. Access time restrictions per user. |
 | Password policies | Configurable password strength requirements (entropy, length, character classes) at the global or [group](groups.md) level. Automatic password expiration with configurable thresholds. |

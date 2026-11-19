@@ -70,7 +70,7 @@ From the Web Client a user manages files and shares, the profile (display name, 
 
 - **Hooks**: excludes this user from the check password, pre-login and external authentication hooks. **External auth cache time** and **Pre-login hook cache time** skip the hook for the given seconds after a successful login.
 - **Local accounts beside external ones**: a user with the external authentication hook disabled is verified against the credentials stored in SFTPGo, so local accounts coexist with the ones from an [external system](external-auth.md) or an authentication plugin such as LDAP. The OpenID Connect counterpart is described in [OIDC and local credentials](oidc.md#oidc-and-local-credentials).
-- **Disable filesystem checks**: skips the existence checks and the automatic creation of the root directory and of the virtual folder directories at login.
+- **Disable filesystem checks**: skips the existence checks and the automatic creation of the root directory and of the virtual folder directories.
 
 ## Quota and limits
 

@@ -37,16 +37,16 @@ The logs can be divided into the following categories:
 
 **command logs**, filesystem command logs:
 
-- `sender` string. `Rename`, `Rmdir`, `Mkdir`, `Symlink`, `Remove`, `Chmod`, `Chown`, `Chtimes`, `Truncate`, `Copy`, `SSHCommand`
+- `sender` string. `Rename`, `Rmdir`, `Mkdir`, `Remove`, `Chmod`, `Chown`, `Chtimes`, `Truncate`, `Copy`, `SSHCommand`
 - `time` string. Date/time with millisecond precision
 - `level` string
 - `local_addr` string. IP/port of the local address the connection arrived on. For example `127.0.0.1:1234`
 - `remote_addr` string. IP and, optionally, port of the remote client. For example `127.0.0.1:1234` or `127.0.0.1`
 - `username`, string
 - `file_path` string. Filesystem path
-- `target_path` string. Filesystem target path. Set for `Rename`, `Symlink`, `Copy` and `SSHCommand` otherwise empty
+- `target_path` string. Filesystem target path. Set for `Rename`, `Copy` and `SSHCommand` otherwise empty
 - `virtual_path` string. Virtual path as seen by the protocol client
-- `virtual_target_path` string. Virtual target path as seen by the protocol client. Set for `Rename`, `Symlink`, `Copy` and `SSHCommand` otherwise empty
+- `virtual_target_path` string. Virtual target path as seen by the protocol client. Set for `Rename`, `Copy` and `SSHCommand` otherwise empty
 - `filemode` string. Valid for sender `Chmod` otherwise empty
 - `uid` integer. Valid for sender `Chown` otherwise -1
 - `gid` integer. Valid for sender `Chown` otherwise -1

@@ -38,7 +38,7 @@ A mapping, on the user or group page, has the following properties:
 
 For example, a folder that serves the local directory `/srv/data/shared`, mapped at `/shared`, lets the user work on `/srv/data/shared` through the `/shared` path.
 
-At login SFTPGo creates the missing parent directories of each mount path in the user's root filesystem and, for folders on local disk, the mapped directory itself. The mount path and the directories above it cannot be renamed or removed by the user while the mapping exists.
+At login SFTPGo creates the missing parent directories of each mount path in the user's root filesystem. For folders on local disk the mapped directory is created on first access to the mount. The mount path and the directories above it cannot be renamed or removed by the user while the mapping exists.
 
 A folder can also be mounted at the user's root path (`/`) to give several users the same storage. The user's own root filesystem is hidden in this case.
 
@@ -49,7 +49,9 @@ A mapping can serve a part of the folder instead of its root, in two forms:
 - **Sub-path**: the mount serves the folder starting from the given sub-path, which does not appear in the paths the user sees.
 - **Exposed sub-paths**: the mount exposes the listed sub-paths, each as a directory under the mount path.
 
-Both take absolute POSIX paths, for example `/dataset1`, and a mapping uses one form or the other. The sub-path is appended to the storage location of the folder: the key prefix for S3, Google Cloud Storage and Azure Blob folders, the root path for SFTP folders, the directory for local and encrypted folders. On [FTP](ftpfs.md#remote-directory) and [HTTP](httpfs.md#remote-directory) folders it becomes part of the remote directory and follows its rules: the backend must be listed in the [`allow_remote_directory`](config-file.md) setting and the resulting path is a starting path rather than a boundary.
+Both take absolute POSIX paths, for example `/dataset1`, and a mapping uses one form or the other. The sub-path is appended to the storage location of the folder: the key prefix for S3, Google Cloud Storage and Azure Blob folders, the root path for SFTP folders, the directory for local and encrypted folders. On local and encrypted folders the sub-path is resolved inside the folder: a symbolic link on it is followed while it stays inside the folder, and a sub-path leading outside the folder reports an error on every operation of that mount. On [SFTP](sftpfs.md#sftp-root-directory-and-path-confinement) folders with a root directory other than `/` it is resolved from that directory and must be made of directories. On [FTP](ftpfs.md#remote-directory) and [HTTP](httpfs.md#remote-directory) folders it becomes part of the remote directory and follows its rules: the backend must be listed in the [`allow_remote_directory`](config-file.md) setting and the resulting path is a starting path rather than a boundary.
+
+What a sub-path or an exposed sub-path serves is the directory found at that path inside the folder when the mount is accessed: an account that can write the folder above it decides that content by renaming or moving directories. Give write access to the folder root, or to the directories above a sub-path, only to accounts trusted with everything the sub-paths expose.
 
 ### Sub-path
 

@@ -128,7 +128,7 @@ These extensions are disabled by default and must be enabled in the [configurati
 | Extension | Config | Description |
 | ----------- | -------- | ------------- |
 | HASH, XCRC, MD5, XSHA* | `hash_support = 1` | File hash/checksum calculation. :warning: Reads the entire file — for remote backends this means downloading; for encrypted storage this means decrypting. |
-| SITE (chmod, symlink) | `enable_site = true` | Enable the FTP SITE command for `chmod` and `symlink` operations. |
+| SITE (chmod) | `enable_site = true` | Enable the FTP SITE command for `chmod`. |
 | AVLB | — | Query available space, respecting disk and transfer quotas. |
 
 ### Wildcard support

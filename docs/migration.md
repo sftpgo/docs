@@ -110,11 +110,11 @@ Previously only string fields were available. Now all fields are propagated with
 
 ## Symbolic link creation
 
-If you are upgrading from an open-source release earlier than `v2.7.4`, note that **creating symbolic links is now disabled by default**. In earlier releases a client holding the `create_symlinks` permission could always create links; creation must now be enabled per backend through the new [`symlink_mode`](config-file.md#symbolic-links-and-permissions) setting in the `common` section.
+Clients cannot create symbolic links. A workflow that created links over SFTP or with the FTP `SITE SYMLINK` command receives an unsupported-operation error. The [`symlink_mode`](config-file.md#symbolic-links-and-permissions) setting is read for compatibility and has no effect, a value other than `0` logs a warning at startup, and the `create_symlinks` permission is accepted without effect, so existing configurations and backups load unchanged.
 
-If any workflow relies on clients creating symbolic links, set `symlink_mode` to enable the backends that need it: `1` for the local filesystem, `2` for the SFTP backend, `3` for both. Leave it unset (`0`) to keep creation disabled, which is the recommended posture when no client needs to create links.
+To give users a directory outside their home, or to share one between users, map it as a [virtual folder](virtual-folders.md): a [sub-path](virtual-folders.md#sub-path) serves part of a folder, and [exposed sub-paths](virtual-folders.md#exposed-sub-paths) serve several of its directories in one mapping. Per-directory permissions and file pattern filters apply to each mount path.
 
-Symbolic links already present on the storage continue to be followed regardless of this setting; `symlink_mode` controls only creation through SFTPGo. See [Symbolic links and permissions](config-file.md#symbolic-links-and-permissions) for the full model.
+Symbolic links already present on the storage continue to be followed, confined to the user's accessible area. A sub-path is resolved inside its folder: a sub-path that reaches outside the folder through a link reports an error, map its target as a folder of its own. The links clients created with earlier versions remain on the storage: list them, for example with `find /srv/sftpgo -type l`, or `dir /AL /S` on Windows, which also lists junctions, and remove the ones that are not intended, in particular inside home directories, below the mapped paths of virtual folders and on the remote accounts of SFTP users and folders. See [Symbolic links and permissions](config-file.md#symbolic-links-and-permissions) for the full model.
 
 ## Need help?
 

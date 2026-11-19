@@ -47,7 +47,7 @@ Permissions grant a set of operations on a virtual path. The available permissio
 | `rename_files` | Rename files. |
 | `rename_dirs` | Rename directories. |
 | `create_dirs` | Create directories. |
-| `create_symlinks` | Create symbolic links. |
+| `create_symlinks` | Accepted for compatibility, without effect: clients cannot create symbolic links. |
 | `chmod` | Change file or directory permissions. |
 | `chown` | Change file or directory owner and group. |
 | `chtimes` | Change file or directory access and modification times. |
@@ -82,7 +82,7 @@ The user can browse down to `/account`, has full access inside `/account/custom`
 
 **Three permission pairs are selected by what the path holds.** `rename_files` or `rename_dirs` and `delete_files` or `delete_dirs` apply according to what the path holds, `upload` or `overwrite` according to whether the target name is already taken. Granting `rename` or `delete` covers both kinds.
 
-**An operation that spans two paths is authorized on both.** A rename needs the rename permission on the parent directories of both the source and the destination; a rename onto an existing file also needs `overwrite`, and a rename onto an existing directory is refused. A server-side copy needs `copy` on both parent directories, `download` on the source and the permission to write the destination (`upload`, or `overwrite` for an existing file); copying a directory needs `copy` on the source directory and on the destination directory, and `create_dirs` where the copied directories are created. Creating a symbolic link needs `create_symlinks` on the link's directory and on the directory that contains the link's target: a link to a file is authorized by the file's directory, a link to a directory by that directory's parent.
+**An operation that spans two paths is authorized on both.** A rename needs the rename permission on the parent directories of both the source and the destination; a rename onto an existing file also needs `overwrite`, and a rename onto an existing directory is refused. A renamed entry is then governed by the permissions of its destination: grant `rename` in a directory only where its entries may leave it. A server-side copy needs `copy` on both parent directories, `download` on the source and the permission to write the destination (`upload`, or `overwrite` for an existing file); copying a directory needs `copy` on the source directory and on the destination directory, and `create_dirs` where the copied directories are created.
 
 **`copy` covers the server-side copy** offered by the REST API, the WebClient and the `sftpgo-copy` SSH command. The `pre-download` and `pre-upload` hooks are not run for it, since it is not a transfer, and the `copy` event is emitted once it completes. A WebDAV `COPY` is driven by the client through the primitives the protocol defines, so it is authorized by the read and write permissions of the paths it touches; see [WebDAV](webdav.md#known-issues-and-limitations).
 
@@ -90,7 +90,7 @@ The user can browse down to `/account`, has full access inside `/account/custom`
 
 ### What per-directory permissions do not decide
 
-**Where a link leads.** Operations dereference a symbolic link and run under the permissions of the path the client requests, not of the link's target. In the example above SFTPGo refuses a link to `/account/inbound`, to `/account/outbound` or to their contents, since neither those directories nor `/account` grant `create_symlinks`, but a symbolic link already present on the storage is dereferenced. When per-directory permissions wall off sibling directories, keep symbolic-link creation disabled, its default [`symlink_mode`](config-file.md#symbolic-links-and-permissions), and see [How path-based restrictions are evaluated](#how-path-based-restrictions-are-evaluated).
+**Where a link leads.** Operations dereference a symbolic link and run under the permissions of the path the client requests, not of the link's target. Clients cannot create links, but a symbolic link present on the storage is dereferenced, and renaming it, or a directory that holds it, changes where a relative link leads. When per-directory permissions wall off sibling directories, provision the storage without links between them, see [Symbolic links and permissions](config-file.md#symbolic-links-and-permissions) and [How path-based restrictions are evaluated](#how-path-based-restrictions-are-evaluated).
 
 **Whether a name is visible.** Permissions control what a user may *do*. In the example above, `inbound` and `outbound` still appear when listing `/account`, even though every operation there is denied. To hide the names as well, use a [file pattern filter](#file-pattern-filters) with the hide policy, or isolate at the storage layer so the siblings are never exposed.
 
@@ -191,13 +191,11 @@ Per-directory permissions, [file pattern filters](#file-pattern-filters), allowe
 
 When the storage redirects one path to another, through a symbolic link, a Windows junction, a bind mount, a hard link, or any similar operating-system or configuration mechanism, SFTPGo applies the restrictions configured for the path the client named. If `/path1` resolves to `/path2`, the access decision uses what is configured for `/path1`, **even when `/path2` is configured with stricter restrictions**. A tighter configuration on `/path2` does not protect it from access through `/path1`, and the restrictions defined for `/path2` are not consulted. A public share is a boundary of the same kind: it is evaluated on the virtual path requested through the share link, so a symbolic link beneath a shared path is dereferenced and its target is served through the share even when it sits elsewhere in the owner's tree.
 
-The practical consequence is that these restrictions are only as strong as the storage layout beneath them. SFTPGo confines symbolic links to the user's accessible area and disables link creation by default ([`symlink_mode`](config-file.md#symbolic-links-and-permissions)), but what the filesystem itself presents beneath a home directory is served as it appears: a mount point, a Linux bind mount and a special filesystem such as `/proc` are traversed like ordinary directories, see [Local filesystem](localfs.md#symbolic-links). Provision the storage so its directory structure reflects the boundaries you intend, and do not place a link, junction, or mount inside a user's tree that points at a location you restrict elsewhere.
+The practical consequence is that these restrictions are only as strong as the storage layout beneath them. SFTPGo confines symbolic links to the user's accessible area and clients cannot create them ([Symbolic links and permissions](config-file.md#symbolic-links-and-permissions)), but what the filesystem itself presents beneath a home directory is served as it appears: a mount point, a Linux bind mount and a special filesystem such as `/proc` are traversed like ordinary directories, see [Local filesystem](localfs.md#symbolic-links). Provision the storage so its directory structure reflects the boundaries you intend, and do not place a link, junction, or mount inside a user's tree that points at a location you restrict elsewhere.
 
 More generally, SFTPGo trusts the storage backend. What the storage reports, the structure it presents, the names it returns, the file types and the metadata it declares, is taken as authoritative, and the restrictions described here are layered on top of it. Content written to the storage outside SFTPGo, by another tool or directly on the filesystem, is served as it is reported.
 
 A requested path uses both `/` and `\` as directory separators, on every protocol, and restrictions apply to the path as read, so the names SFTPGo creates never contain `\`. An entry whose name contains `\` is left out of directory listings, since a request reads `\` as a separator: removing the directory that holds it deletes the rest of its contents and keeps the directory. Rename or delete such an entry directly on the storage.
-
-The [`create_symlinks` permission](#per-directory-permissions) is itself path-based and bidirectional: a directory that grants it can both host links and have its entries made the target of links created elsewhere. The check is on the directory that contains the target, so everything below a directory that grants it can be reached through a link, a subdirectory that restricts operations included, under the permissions of the directory holding the link. A user holding `create_symlinks` in two directories can link one to the other and reach either under the more permissive directory's rights. Do not grant `create_symlinks` on a directory when it, or any directory below it, restricts operations, and see [Symbolic links and permissions](config-file.md#symbolic-links-and-permissions) for the full interaction.
 
 ### Names that reach the same entry
 
@@ -237,7 +235,7 @@ Limits:
 - Storage that does not report a unique, persistent identity for each file cannot tell two names of one file apart: a copy of a file onto another name of itself is then not refused and empties the file.
 - A copy into a directory inside its own source under another name stops with an error when it reaches the target, keeping what was copied until then; on storage that cannot tell, the copy stops at the maximum directory depth instead.
 - On local storage, a directory moved into a virtual folder mapped inside the directory itself stops with an error; the entries moved until then stay inside the source tree.
-- The checks run before the operation: an entry another session creates or replaces in the meantime is not seen. Symbolic-link creation is disabled by default, see [Symbolic links and permissions](config-file.md#symbolic-links-and-permissions).
+- The checks run before the operation: an entry another session creates or replaces in the meantime is not seen. Clients cannot create symbolic links, see [Symbolic links and permissions](config-file.md#symbolic-links-and-permissions).
 
 ## IP and protocol restrictions
 
