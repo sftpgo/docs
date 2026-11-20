@@ -186,6 +186,14 @@ The lists of the user, of its primary group and of its secondary groups are comb
 
 :information_source: The filter decides who can open the share link. A recipient can pass the downloaded files on, and the share owner can download the same files through the other protocols enabled for the account. Combine the filter with the protocols and permissions granted to the user.
 
+## Requiring a Legal Agreement
+
+The `shares-require-legal-agreement` option requires the [legal agreement](#create-a-share-with-email-authentication) on every share of the user. Set it in the **Web client/REST API** options of the user or of one of its groups: the share form then selects the agreement by default. The agreement applies to shares protected by a password or by email authentication, so each share also needs one of the two.
+
+The option takes effect while share legal agreements are enabled with `SFTPGO_HOOK__HAS_SHARE_LEGAL_AGREEMENT`; otherwise it has no effect, and the WebAdmin shows a note below it.
+
+:warning: The option applies to existing shares from the moment it is set: a share without the legal agreement reads as missing until it is updated.
+
 ## Delegating Share Management
 
 By default, a public share is managed only by the user who created it. To let colleagues manage it, for example to extend an expiration date or revoke access while the owner is away, the owner associates the share with one or more groups. The other members of each group see the share in their list and act on it according to the permissions granted to that group:
