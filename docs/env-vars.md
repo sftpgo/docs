@@ -86,9 +86,9 @@ Some additional environment variables are available, grouped by area.
 
 ### Cloud storage backends
 
-- `SFTPGO_HOOK__S3_CHECK_PARENT_DIR`, set to `1` to prevent uploads to non-existent directories when using S3 backends, emulating the behavior of a local filesystem. By default, uploads to non-existent directories are allowed on cloud storage backends due to their flat structure.
-- `SFTPGO_HOOK__GCS_CHECK_PARENT_DIR`, set to `1` to prevent uploads to non-existent directories when using Google Cloud Storage backends.
-- `SFTPGO_HOOK__AZBLOB_CHECK_PARENT_DIR`, set to `1` to prevent uploads to non-existent directories when using Azure Blob Storage backends.
+- `SFTPGO_HOOK__S3_CHECK_PARENT_DIR`, set to `1` to check, before each upload and directory creation, that the parent directory exists when using S3 backends, emulating the behavior of a local filesystem. Uploads that ask to create their missing parent directories, such as WebClient folder uploads, create them. By default, uploads to non-existent directories are allowed on cloud storage backends due to their flat structure.
+- `SFTPGO_HOOK__GCS_CHECK_PARENT_DIR`, set to `1` to check, before each upload and directory creation, that the parent directory exists when using Google Cloud Storage backends.
+- `SFTPGO_HOOK__AZBLOB_CHECK_PARENT_DIR`, set to `1` to check, before each upload and directory creation, that the parent directory exists when using Azure Blob Storage backends.
 - `SFTPGO_HOOK__AZBLOB__DISABLE_CHECKSUM`, set to `1` to disable the CRC64 transactional checksum sent on every Azure Blob upload. Useful for emulators or gateways that do not accept the `x-ms-content-crc64` header. By default the checksum is enabled so the Azure service can verify each uploaded block.
 - `SFTPGO_HOOK__GCS_TRUSTED_JSON_CREDENTIALS`, set to `1` to allow the use of any JSON-based credential file for Google Cloud Storage (GCS) backends. When enabled, SFTPGo will accept JSON credentials beyond the standard service account formats, useful in trusted environments. Use with caution, as this bypasses stricter validation.
 
