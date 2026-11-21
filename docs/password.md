@@ -44,7 +44,9 @@ The salted digests carry their own salt: the prefix is followed by the base16 en
 
 LDAP directories store the hash after a scheme name in braces. For the `{CRYPT}` scheme, import the value that follows the scheme name: it is one of the crypt formats in the table. A 389 Directory Server `{PBKDF2_SHA256}` hash is the base64 encoding of the iteration count (4 bytes, big-endian), the 64-byte salt and the derived key: import it as `$pbkdf2-b64salt-sha256$<iterations>$<base64 salt>$<base64 key>`.
 
-If you set a password with one of these prefixes, it will not be re-hashed — SFTPGo will store it as-is and verify it using the corresponding algorithm.
+An administrator with the `*` permission can set a password with one of these prefixes: it is not re-hashed, SFTPGo stores it as-is and verifies it using the corresponding algorithm. For other administrators, [role](roles.md) administrators included, the save fails with a validation error: a tenant administrator who needs to import hashes from another system asks an administrator with the `*` permission. Backups and the initial data are restored as they are. A password a user chooses, when changing or resetting it or for a share, and the password an administrator chooses for itself are always hashed, even if they start with one of these prefixes.
+
+A plain-text password cannot be longer than 255 characters, 72 bytes with bcrypt. Imported hashes are not subject to this limit.
 
 ## Password caching
 
