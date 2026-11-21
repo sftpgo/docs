@@ -63,7 +63,7 @@ A covered account logs in through a binding where TLS is available.
 
 In passive mode, the server opens a port for the client to connect to. Configuration options:
 
-- **Port range** — Configurable range for passive data connections (default: 50000–50100).
+- **Port range** — Configurable range for passive data connections (default: 50000–50100). Each binding can set its own range.
 - **Passive IP** — External IP address returned to clients. Options:
   - **Force passive IP** — Static IPv4 address.
   - **Passive host** — Hostname resolved on each connection (for dynamic IPs; adds DNS lookup latency).
@@ -72,9 +72,11 @@ In passive mode, the server opens a port for the client to connect to. Configura
 
 ### Passive port multiplexing
 
-By default each passive transfer listens on its own port of the range, so the range must include a port for every passive transfer running at the same time. With `passive_port_multiplexing` set to `true`, a few ports are enough: the ports of `passive_port_range` are shared among clients, and each data connection is routed to its client by source IP address. Enable it when you cannot expose a range that large, otherwise keep the dedicated ports.
+By default each passive transfer listens on its own port of the range, so the range must include a port for every passive transfer running at the same time. With `passive_port_multiplexing` set to `true` on a binding, a few ports are enough: the ports of the binding passive port range are shared among its clients, and each data connection is routed to its client by source IP address. Enable it only if you cannot expose a port for each concurrent passive transfer, otherwise keep the dedicated ports.
 
-**How many ports to expose.** A port is busy only from a PASV/EPSV until the data connection that follows it is established, not for the whole transfer. While it is busy, other clients with the same IP address cannot use it, clients with different IP addresses can. The range must therefore include a port for each PASV/EPSV sent at the same time by clients that share an IP address, such as parallel transfers or clients behind the same NAT. When every port is busy for an IP address, the PASV/EPSV command fails. When every port is reserved for an IP address, the client gets `425` and can retry.
+The passive port range of a binding is its own `passive_port_range`, or the global one if the binding does not set it.
+
+**How many ports to expose.** A port is busy only from a PASV/EPSV until the data connection that follows it is established, not for the whole transfer. While it is busy, other clients with the same IP address cannot use it, clients with different IP addresses can. The range must therefore include a port for each PASV/EPSV sent at the same time to the binding by clients that share an IP address, such as parallel transfers or clients behind the same NAT. When every port is busy for an IP address, the client gets `425` and can retry.
 
 Example with five exposed ports and explicit FTPS, which requires a [TLS certificate](#tls-modes):
 
@@ -82,16 +84,17 @@ Example with five exposed ports and explicit FTPS, which requires a [TLS certifi
 SFTPGO_FTPD__BINDINGS__0__PORT=2121
 SFTPGO_FTPD__BINDINGS__0__TLS_MODE=1
 SFTPGO_FTPD__BINDINGS__0__TLS_SESSION_REUSE=1
-SFTPGO_FTPD__PASSIVE_PORT_RANGE__START=50000
-SFTPGO_FTPD__PASSIVE_PORT_RANGE__END=50004
-SFTPGO_FTPD__PASSIVE_PORT_MULTIPLEXING=true
+SFTPGO_FTPD__BINDINGS__0__PASSIVE_PORT_RANGE__START=50000
+SFTPGO_FTPD__BINDINGS__0__PASSIVE_PORT_RANGE__END=50004
+SFTPGO_FTPD__BINDINGS__0__PASSIVE_PORT_MULTIPLEXING=true
 ```
 
-- It requires a `passive_port_range`, a single FTP binding and `passive_connections_security` set to `0`. The FTP service does not start otherwise.
+- A binding with multiplexing requires `passive_connections_security` set to `0`, and its passive port range must not overlap the passive port range of any other binding. If any binding enables multiplexing, every FTP binding needs a passive port range, its own or the global one. The FTP service does not start otherwise.
+- To use multiplexing on more bindings, for example explicit and implicit FTPS, give each binding its own part of the exposed ports, such as `50000-50002` and `50003-50004`. Each part must be sized for its binding.
 - The ports of the range keep listening while the FTP service runs: set the range to the ports exposed for passive connections only.
 - The [PROXY protocol](config-file.md#proxy_protocol-modes) is supported for the data connections too. Use mode `2`: with mode `1` a few dozen connections that send nothing can block a passive port for every client for up to 10 seconds.
 
-**Security.** Use explicit FTPS with [`tls_session_reuse`](#tls-session-reuse) set to `1`, as in the example: a data connection that does not belong to the client is then rejected. Without it, clients that share an IP address, for example behind the same NAT, can receive each other's data connections: a client that connects first to the port reserved for another client with the same IP address gets its data connection, so it can read the files the other client downloads, or send the content of the files it uploads. This is a known FTP issue that also affects dedicated passive ports, but a small range makes the port easy to guess, so without TLS session reuse enable multiplexing only if your clients do not share IP addresses.
+**Security.** Use explicit FTPS with [`tls_session_reuse`](#tls-session-reuse) set to `1`, as in the example: a data connection that does not belong to the client is then rejected. Without it, clients that share an IP address, for example behind the same NAT, can receive each other's data connections: a client that connects first to the port reserved for another client with the same IP address gets its data connection, so it can read the files the other client downloads, or send the content of the files it uploads. This is a known FTP issue that also affects dedicated passive ports, but a small range makes the port easy to guess, so without TLS session reuse enable multiplexing only if your clients do not share IP addresses. TLS session reuse is not available with implicit FTPS (`tls_mode` `2`).
 
 ### Active mode (PORT/EPRT)
 
