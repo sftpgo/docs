@@ -1,5 +1,5 @@
 ---
-description: "Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 13 additional formats for migration. Configurable strength policies."
+description: "Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 15 additional formats for migration. Configurable strength policies."
 ---
 
 # Password Hashing
@@ -18,11 +18,11 @@ When users log in, if their password is stored with a different algorithm than t
 
 ## Supported formats
 
-In addition to the preferred algorithm, SFTPGo can verify passwords stored in many other formats. This allows migrating users from other systems (such as OpenSSH, OpenLDAP, Apache, or other SFTP/FTP servers) by importing their existing password hashes directly into SFTPGo. Users can log in immediately with their current passwords, and at first login SFTPGo will automatically re-hash each password using the preferred algorithm.
+In addition to the preferred algorithm, SFTPGo can verify passwords stored in many other formats. This allows migrating users from other systems (such as Linux `/etc/shadow`, Apache `htpasswd` files, LDAP directories, or other SFTP/FTP servers) by importing their existing password hashes directly into SFTPGo. Users can log in immediately with their current passwords, and at first login SFTPGo will automatically re-hash each password using the preferred algorithm.
 
 | Format | Prefix |
 | ------ | ------ |
-| bcrypt | `$2a$` |
+| bcrypt | `$2a$`, `$2b$`, `$2y$` |
 | argon2id | `$argon2id$` |
 | PBKDF2-SHA1 | `$pbkdf2-sha1$` |
 | PBKDF2-SHA256 | `$pbkdf2-sha256$` |
@@ -34,11 +34,15 @@ In addition to the preferred algorithm, SFTPGo can verify passwords stored in ma
 | SHA512-Crypt | `$6$` |
 | yescrypt | `$y$` |
 | MD5 digest | `{MD5}` |
+| SHA1 digest | `{SHA1}` |
 | SHA256 digest | `{SHA256}` |
 | SHA512 digest | `{SHA512}` |
+| Salted SHA1 digest | `{{SHA1}}` |
 | Salted SHA256 digest | `{{SHA256}}` |
 
-The salted SHA256 digest carries its own salt: the prefix is followed by the base16 encoded salt concatenated with the SHA256 digest of the salt and the password. SFTPGo derives the salt length from the digest size, so salts of any length are supported. Some third-party SFTP/FTP servers store passwords in this format.
+The salted digests carry their own salt: the prefix is followed by the base16 encoded salt concatenated with the digest of the salt and the password. SFTPGo derives the salt length from the digest size, so salts of any length are supported. Some third-party SFTP/FTP servers store passwords in this format.
+
+LDAP directories store the hash after a scheme name in braces. For the `{CRYPT}` scheme, import the value that follows the scheme name: it is one of the crypt formats in the table. A 389 Directory Server `{PBKDF2_SHA256}` hash is the base64 encoding of the iteration count (4 bytes, big-endian), the 64-byte salt and the derived key: import it as `$pbkdf2-b64salt-sha256$<iterations>$<base64 salt>$<base64 key>`.
 
 If you set a password with one of these prefixes, it will not be re-hashed — SFTPGo will store it as-is and verify it using the corresponding algorithm.
 
