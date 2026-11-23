@@ -142,6 +142,8 @@ The WebAdmin and the WebClient have separate login pages, each with its own Open
 
 An identity whose role claim matches `role_values` can sign in from the WebAdmin login page, one matching `user_role_values` from the WebClient login page; a request the role does not authorize is refused. The mapped username must then exist as an administrator or as a user respectively. The role claim decides administrative access, so choose one the Identity Provider administrator assigns, such as a realm role or a group membership, and not one the identity can edit in its own profile.
 
+:information_source: The claims are read at login. When the token issued by the Identity Provider expires, SFTPGo renews it and checks the SFTPGo account again, but the OpenID Connect specification does not require the provider to repeat the claims in the renewed token, so a change made at the Identity Provider, such as a different role, takes effect at the next login. To revoke access sooner, disable or change the SFTPGo account: the change is enforced when the session is renewed, or immediately with [`token_validation`](config-file.md#http-server) set to `2`. Set [`max_age`](#optional-settings) to limit how long ago the identity may have authenticated: once it is exceeded the session can no longer be renewed and a new login, which reads the claims again, is required.
+
 **Implicit role mapping** — The role is determined by which login link the user clicks:
 
 | Parameter | Default | Description |
