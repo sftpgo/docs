@@ -323,6 +323,8 @@ The pipe syntax is especially useful for chaining multiple transformations.
 | `pathJoin` | Joins path segments into a clean virtual path. Takes a string slice. | `{{ pathJoin (stringSlice "/a" .VirtualPath "final") }}` |
 | `filePathJoin` | Like `pathJoin` but uses OS-specific separators. Use for `.FsPath` values. | `{{ filePathJoin (stringSlice "/data" .FsPath) }}` |
 
+:warning: File names are chosen by the users who trigger the event, and a value derived from them can be a special path segment: the name without its extension, `{{ stringTrimSuffix .ObjectName (pathExt .ObjectName) }}`, is `..` for a file named `...txt`, `.` for `..txt` and empty for `.txt`. Paths are cleaned, so such a segment points to the parent or to the same directory: do not use a value derived from a file name as a directory of a path.
+
 ### String operations
 
 | Function | Description | Example |
