@@ -134,7 +134,7 @@ The following action types are available. Actions marked with details links have
 | -------- | ------------- |
 | **HTTP notification** | Send an HTTP/S request (GET, POST, PUT, DELETE) to an external endpoint. Supports custom headers, query parameters, and a request body. Placeholders are supported in the body, headers, and query parameter values. For POST/PUT, you can also send files as multipart attachments. |
 | **Email notification** | Send a plain-text email. Placeholders are supported in recipients, subject, and body. File attachments from the user's filesystem are supported (up to 10 MB total). Requires SMTP configuration. |
-| **Command execution** | Run a system command with parameters passed as environment variables. Placeholders are supported for environment variable values. :warning: Command execution is disabled by default for security reasons and must be explicitly enabled. |
+| **Command execution** | Run a system command with parameters passed as environment variables. Placeholders are supported for environment variable values. :warning: Commands are disabled by default and only the ones listed in [`enabled_commands`](config-file.md#event_manager) can be executed. The list does not restrict the arguments and environment variables an action sets: an enabled program that uses them to run other programs or load code lets administrators with the `*` permission run arbitrary code as the SFTPGo service account. Placeholder values, such as file names, come from the users who trigger the event: commands must handle them as untrusted input. |
 
 ### Maintenance
 
