@@ -99,6 +99,8 @@ User: {{ .Username }}
 {{ if .Errors }}Errors: {{ stringJoin .Errors ", " }}{{ end }}
 ```
 
+:information_source: The report includes the configured folders and the folders where files were deleted, archived or, in [dry run](#dry-run), would be, plus the folders that could not be checked. At most 10000 folders are included for each rule execution, a limit set with the `SFTPGO_HOOK__DATA_RETENTION_MAX_RESULTS` [environment variable](../env-vars.md#event-manager): the configured folders are always included and marked if the report is truncated.
+
 This is shown here as an example of what is possible — do not feel obliged to reproduce it. A one-line body plus the attached report is an equally valid and common choice.
 
 ![Retention email](../assets/img/retention-email.png){data-gallery="retention-email"}

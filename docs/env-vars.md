@@ -136,6 +136,7 @@ Some additional environment variables are available, grouped by area.
 ### Event manager
 
 - `SFTPGO_HOOK__EVENT_REPORT_MAX_RESULTS`, sets the maximum number of events loaded into memory when generating an event report. This is a server-side safety limit to prevent excessive memory usage regardless of the configured time window. Default: `10000`.
+- `SFTPGO_HOOK__DATA_RETENTION_MAX_RESULTS`, sets the maximum number of folders recorded in the data retention reports of a rule execution. The configured folders are always recorded and marked if the report is truncated; the retention is applied to all the files anyway. Default: `10000`.
 
 ### SSH server
 
