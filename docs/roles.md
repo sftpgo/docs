@@ -41,6 +41,8 @@ The features that require `*` (administrators, roles, Event Manager rules and ac
 
 Without isolation a role administrator holding group and folder permissions attaches any group and any virtual folder to its users, including the ones another tenant defined. Resource isolation extends the role to the group and folder catalogs and to the storage the resources of the role may name.
 
+Without isolation a role limits which users an administrator manages, not the storage those users reach: an administrator who can add or edit users, or manage groups or folders, sets any home directory, mapped path and storage configuration, including the credentials stored in it. Give these permissions only to administrators trusted with all the storage SFTPGo can access and with its credentials, or isolate the role and declare its storage allowlist.
+
 It is enabled per role, with the **Resource isolation** switch of the role page or the `resource_isolation` field of the REST API, and it is **off by default**: a role behaves as before until it is turned on. It is available on MySQL, MariaDB, PostgreSQL, CockroachDB and SQLite; on the memory and bolt data providers the switch is refused with an error. The license sets how many roles can isolate their resources; the WebAdmin license page and `GET /api/v2/license` show the allowance, and roles with the switch off are not counted. When the allowance is exceeded, after a downgrade or while the license is inactive, the roles already isolating keep isolating, saving a role with isolation on is refused until the count is back inside the allowance, and turning isolation off is always accepted. The role page shows the switch and the storage allowlist while the license admits isolated roles, and on a role that already isolates its resources.
 
 ![Resource isolation on the role page](assets/img/role-resource-isolation.png){data-gallery="role-resource-isolation"}
@@ -130,7 +132,7 @@ A configuration whose local path or key prefix contains a [placeholder](groups.m
 A backend listed with no entries admits every resource the credentials configured on the user, the group or the folder reach:
 
 - on S3, Azure Blob and Google Cloud this includes the identity of the server, an instance role, a managed identity or application default credentials: a configuration with no credentials of its own is admitted when it names no endpoint, so that identity speaks to the default host of its cloud;
-- on SFTP, FTP and HTTP the credentials always belong to the configuration, so the entries bound the host the server connects to. With no entries a role administrator can name any host the server reaches: the server opens the connection and the test connection reports its outcome, on FTP the reply of the remote service included, which is a way to survey the network the server sits in.
+- on SFTP, FTP and HTTP the credentials always belong to the configuration, so the entries bound the host the server connects to. With no entries a role administrator can name any host the server reaches: the server opens the connection and the test connection reports its outcome, on FTP the reply of the remote service included, which is a way to survey the network the server sits in. Moving a stored configuration of the role to another host also sends its stored credentials there.
 
 List the endpoints the SFTP, FTP and HTTP sections may use, and on an installation whose process carries a storage identity list the entries of every granted backend.
 
