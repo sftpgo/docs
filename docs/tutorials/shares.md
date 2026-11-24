@@ -38,7 +38,7 @@ To enable email-based authentication, enter one or more email addresses and chec
 
 ![WebClient add share](../assets/img/webclient_config_share.png){data-gallery="webclient-config-share"}
 
-You can also require recipients to accept a (customizable) legal agreement before accessing the share, an option available when `SFTPGO_HOOK__HAS_SHARE_LEGAL_AGREEMENT` is set to `1` (see [environment variables](../env-vars.md)). Additionally, you can set an expiration date, limit the maximum number of accesses, and restrict access to specific IP addresses or networks.
+You can also require recipients to accept a (customizable) legal agreement before accessing the share, an option available when `SFTPGO_HOOK__HAS_SHARE_LEGAL_AGREEMENT` is set to `1` (see [environment variables](../env-vars.md)). Additionally, you can set an expiration date, limit the maximum number of accesses, and restrict access to specific IP addresses or networks. An access is counted when a download or an upload starts, so a transfer that fails or is interrupted also counts.
 
 ![WebClient add share advanced](../assets/img/webclient_config_share1.png){data-gallery="webclient-config-share"}
 
