@@ -323,12 +323,7 @@ Cache configuration for the per-user WebDAV lock systems. Each authenticated use
 
 #### `cache.mime_types`
 
-Cache configuration for MIME types.
-
-| Parameter | Type | Default | Description |
-| ----------- | ------ | --------- | ------------- |
-| `enabled` | boolean | `true` | Set to `true` to enable MIME type caching. |
-| `max_size` | integer | `1000` | Maximum number of MIME types to cache. `0` disables caching. |
+MIME types configuration. The MIME type of a file is determined from its extension, using the custom mappings and then the MIME types known by the system. Files with an extension that is not mapped are reported as `application/octet-stream`.
 
 #### `cache.mime_types.custom_mappings`
 

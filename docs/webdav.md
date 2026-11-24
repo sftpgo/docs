@@ -29,13 +29,12 @@ A `LockSystem` is removed when the corresponding user is deleted. It is preserve
 
 ## MIME type detection
 
-WebDAV requires a MIME type for each file. SFTPGo uses the following detection strategy:
+WebDAV requires a MIME type for each file. SFTPGo determines it from the file extension:
 
-1. **Extension-based** — Guesses the MIME type from the file extension.
-2. **HEAD request** — For cloud storage backends, issues a HEAD request to retrieve the content type.
-3. **Content sniffing** — As a last resort, reads the first 512 bytes to detect the type.
+1. **Custom mappings** — The mappings defined in `cache.mime_types.custom_mappings`.
+2. **System MIME types** — The MIME types registered at the OS level (`/etc/mime.types` on Linux, the registry on Windows).
 
-Steps 2 and 3 may slow down directory listings for directories with many files having unregistered extensions. To mitigate this, enable **MIME type caching** — once detected, the MIME type is cached in memory and reused. You can also add custom extension-to-MIME mappings in the configuration, or register them at the OS level (`/etc/mime.types` on Linux, the registry on Windows).
+Files with an extension that is not mapped are reported as `application/octet-stream`: their content is never read to detect the MIME type. To report a specific MIME type for an extension, add a custom mapping or register the extension at the OS level.
 
 ## Lock support
 
