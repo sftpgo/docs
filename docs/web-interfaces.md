@@ -23,7 +23,7 @@ The web interface can be configured over HTTPS and to require mutual TLS authent
 
 The SFTPGo WebClient allows end users to change their credentials, browse and manage their files in the browser and setup two-factor authentication which works with Authy, Google Authenticator and other compatible apps.
 
-From the WebClient each authorized user can also create HTTP/S links to externally share files and folders securely, by setting limits to the number of downloads/uploads, protecting the share with a password, limiting access by source IP address, setting an automatic expiration date.
+From the WebClient each authorized user can also create HTTP/S links to externally share files and folders securely, by setting limits to the number of downloads/uploads, protecting the share with a password, limiting access by source IP address, setting an automatic expiration date. A download or upload is counted when it starts, so a transfer that fails or is interrupted also counts.
 
 :information_source: A share follows the state of the account that created it: disabling the account, or reaching its expiration date, makes its shares unavailable, and deleting the account deletes them. The restrictions on when the account holder can log in apply to the holder, not to the recipient of a share.
 

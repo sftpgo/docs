@@ -12,7 +12,7 @@ Configuration parameters for the `common` section.
 
 | Parameter | Type | Default | Description |
 | ----------- | ------ | --------- | ------------- |
-| `idle_timeout` | integer | `15` | Time in minutes after which an idle client is disconnected. With a value greater than `0`, a session is also closed after the time-based access restrictions of its account no longer allow it. `0` keeps idle connections open, holding server resources, so set a value greater than `0`. |
+| `idle_timeout` | integer | `15` | Time in minutes after which an idle client is disconnected. A session is also closed after the time-based access restrictions of its account no longer allow it. The minimum is `1`: `0` or a negative value is replaced with the default, `15`. |
 | `upload_mode` | integer | `0` | Upload behavior flags. Can be combined (see below). Ignored for the SFTP backend if buffering is enabled. |
 | `setstat_mode` | integer | `0` | `0`: normal mode (permission/owner/time change requests are executed). `1`: ignore mode (requests are silently ignored). `2`: ignore if not supported (permission/owner changes are silently ignored for cloud filesystems, executed for local/SFTP). |
 | `rename_mode` | integer | `0` | `0`: renaming non-empty directories is not allowed for cloud storage providers (S3, GCS, Azure Blob). `1`: enable recursive renames for these providers. Recursive renames may be slow and are not atomic; partial renames and incorrect quota updates are possible on error. At `1` the entries of a renamed directory are authorized individually, so a rename stops after moving part of the tree when one of them is refused. |
