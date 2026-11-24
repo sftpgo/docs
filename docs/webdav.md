@@ -17,9 +17,7 @@ The user caching configuration allows to set:
 
 Users are automatically removed from the cache after an update/delete.
 
-WebDAV protocol requires the MIME type for each file. SFTPGo will first try to guess the MIME type by extension. If this fails it will send a `HEAD` request for Cloud backends and, as last resort, it will try to guess the MIME type reading the first 512 bytes of the file. This may slow down the directory listing, especially for Cloud based backends, if you have directories containing many files with unregistered extensions. To mitigate this problem, you can enable caching of MIME types so that the MIME type detection is done only once.
-
-The MIME types caching configurations allows to set the maximum number of MIME types to cache. Once the cache reaches the configured maximum size no new MIME types will be added. The MIME types cache  is a non-persistent in-memory cache. If you need a persistent cache add your MIME types to `/etc/mime.types` on Linux or inside the registry on Windows.
+WebDAV protocol requires the MIME type for each file. SFTPGo determines it from the file extension: first the custom mappings defined in `cache.mime_types.custom_mappings`, then the MIME types known by the system (`/etc/mime.types` on Linux, the registry on Windows). Files with an extension that is not mapped are reported as `application/octet-stream`, their content is never read to detect the MIME type. To report a specific MIME type for an extension, add a custom mapping or add the extension to the system MIME types.
 
 WebDAV should work as expected for most use cases but there are some minor issues and some missing features.
 
