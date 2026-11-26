@@ -301,7 +301,7 @@ The pipe syntax is especially useful for chaining multiple transformations.
 
 | Function | Description | Example |
 | ---------- | ------------- | --------- |
-| `toJson` | Converts any value to its JSON representation. Strings are quoted, special characters escaped. | `{{ toJson .VirtualPath }}` => `"/dir/file.txt"` |
+| `toJson` | Converts any value to its JSON representation. Strings are quoted, special characters escaped. Bytes that are not valid UTF-8 are replaced with U+FFFD: use `toBase64` to preserve such file names. | `{{ toJson .VirtualPath }}` => `"/dir/file.txt"` |
 | `toJsonUnquoted` | Like `toJson`, but strips surrounding quotes from string values. Other types behave like `toJson`. | `{{ toJsonUnquoted .ObjectName }}` => `file.txt` |
 | `toBase64` | Encodes a string as Base64. | `{{ toBase64 .Name }}` |
 | `toHex` | Encodes a string as hexadecimal. | `{{ toHex .Name }}` |
