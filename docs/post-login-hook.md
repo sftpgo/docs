@@ -10,7 +10,8 @@ The `post-login-hook` can be defined as the absolute path of your program or an 
 
 If the hook defines an external program it can read the following environment variables:
 
-- `SFTPGO_LOGIND_USER`, it contains the user serialized as JSON. The username is empty for a connection closed before a login attempt
+- `SFTPGO_LOGIND_USERNAME`, the username. It is empty for a connection closed before a login attempt
+- `SFTPGO_LOGIND_USER`, it contains the user serialized as JSON. The username is empty for a connection closed before a login attempt. It is empty if the user exceeds the environment size limits of the operating system and the program cannot be started with it
 - `SFTPGO_LOGIND_IP`
 - `SFTPGO_LOGIND_METHOD`, possible values are `publickey`, `password`, `keyboard-interactive`, `publickey+password`, `publickey+keyboard-interactive`, `TLSCertificate`, `TLSCertificate+password` or `no_auth_tried`, `IDP` (external identity provider)
 - `SFTPGO_LOGIND_STATUS`, 1 means login OK, 0 login KO

@@ -116,7 +116,7 @@ If the `hook` defines a path to an external program, then this program can read 
 - `SFTPGO_PROVIDER_IP`, the action was executed from this IP address
 - `SFTPGO_PROVIDER_ROLE`, the action was executed by an admin with this role
 - `SFTPGO_PROVIDER_TIMESTAMP`, event timestamp as nanoseconds since epoch
-- `SFTPGO_PROVIDER_OBJECT`, object serialized as JSON with sensitive fields removed
+- `SFTPGO_PROVIDER_OBJECT`, object serialized as JSON with sensitive fields removed. It is empty if the object exceeds the environment size limits of the operating system and the program cannot be started with it
 
 Global environment variables are cleared, for security reasons, when the script is called. You can set additional environment variables in the "command" configuration section.
 The program must finish within 15 seconds.
