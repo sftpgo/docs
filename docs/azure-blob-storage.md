@@ -55,6 +55,10 @@ Every upload sends a CRC64 transactional checksum (`x-ms-content-crc64` header) 
 
 This is enabled by default and can be disabled by setting the `SFTPGO_HOOK__AZBLOB__DISABLE_CHECKSUM` environment variable to `1`. Useful for emulators or gateways that do not accept the `x-ms-content-crc64` header.
 
+## Concurrent changes
+
+Uploads, removals, copies and renames are conditional: an upload fails if, while it is in progress, another session or another SFTPGo instance creates, replaces or removes the target file, a removal fails if the file was replaced after SFTPGo read it, a copy or a rename fails if the target was created or replaced in the meantime. The file is then left as the other change made it.
+
 ## Limitations
 
 This backend has the same limitations as the [S3 backend](s3.md):

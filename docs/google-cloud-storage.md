@@ -54,6 +54,10 @@ When HNS is enabled (`Hierarchical Namespace = 1`), SFTPGo uses the Cloud Storag
 
 :warning: Only enable HNS if your GCS bucket has Hierarchical Namespace enabled. Using this setting with a standard (flat namespace) bucket will cause errors.
 
+## Concurrent changes
+
+Uploads, removals, copies and renames are conditional: an upload fails if, while it is in progress, another session or another SFTPGo instance creates, replaces or removes the target file, a removal fails if the file was replaced or removed after SFTPGo read it, a copy or a rename fails if the target was created or replaced in the meantime. This also allows failed requests to be retried safely.
+
 ## Limitations
 
 This backend has the same limitations as the [S3 backend](s3.md):
