@@ -82,6 +82,7 @@ If the `hook` defines an HTTP URL then this URL will be invoked as HTTP POST. Th
 - `role`, string. Included if the user who executed the action has a role
 - `timestamp`, int64. Event timestamp as nanoseconds since epoch
 - `metadata`, struct. Object metadata. Both the keys and the values are string. Omitted if there is no metadata
+- `path_base64`, `target_path_base64`, `virtual_path_base64`, `virtual_target_path_base64`, string. The corresponding path base64 encoded, included only if the path is not valid UTF-8. JSON strings cannot represent such paths, so in `path`, `target_path`, `virtual_path` and `virtual_target_path` the invalid bytes are replaced with U+FFFD
 
 The HTTP hook will use the global configuration for HTTP clients and will respect the retry, TLS and headers configurations. See the HTTP Clients (`http`) section of the [config reference](config-file.md#http-clients).
 

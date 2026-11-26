@@ -45,12 +45,14 @@ The following placeholders are supported:
 - `{{.StatusString}}`. Status as string. Possible values "OK", "KO".
 - `{{.ErrorString}}`. Error details. Replaced with an empty string if no errors occur.
 - `{{.VirtualPath}}`. Path seen by SFTPGo users, for example `/adir/afile.txt`.
+- `{{.VirtualPathBase64}}`. VirtualPath base64 encoded. Names that are not valid UTF-8 are preserved, while in JSON and XML bodies the other path placeholders replace the invalid bytes with U+FFFD.
 - `{{.VirtualDirPath}}`. Parent directory for VirtualPath, for example if VirtualPath is "/adir/afile.txt", VirtualDirPath is "/adir".
 - `{{.FsPath}}`. Full filesystem path, for example `/user/homedir/adir/afile.txt` or `C:/data/user/homedir/adir/afile.txt` on Windows.
 - `{{.ObjectName}}`. File/directory name, for example `afile.txt` or provider object name.
 - `{{.ObjectType}}`. Object type for provider events: `user`, `group`, `admin`, etc.
 - `{{.Ext}}`. File extension, for example `.txt` if the filename is `afile.txt`.
 - `{{.VirtualTargetPath}}`. Virtual target path for rename and copy operations.
+- `{{.VirtualTargetPathBase64}}`. VirtualTargetPath base64 encoded.
 - `{{.VirtualTargetDirPath}}`. Parent directory for VirtualTargetPath.
 - `{{.TargetName}}`. Target object name for rename and copy operations.
 - `{{.FsTargetPath}}`. Full filesystem target path for rename and copy operations.
