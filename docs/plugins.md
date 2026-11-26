@@ -59,4 +59,6 @@ Writing a plugin requires basic command-line skills and basic knowledge of the [
 
 Your plugin implementation needs to satisfy the interface for the plugin type you want to build. You can find these definitions in the [docs](https://pkg.go.dev/github.com/sftpgo/sdk/plugin#section-directories){:target="_blank"}.
 
+A notifier plugin that refuses a provider event with the gRPC `ResourceExhausted` status code, for example because the message exceeds its maximum receive size, receives the event again without the object data. Do not use this status code for other errors.
+
 The SFTPGo plugin system uses the HashiCorp [go-plugin](https://github.com/hashicorp/go-plugin){:target="_blank"} library. Please refer to its documentation for more in-depth information on writing plugins.
