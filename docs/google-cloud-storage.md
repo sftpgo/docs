@@ -12,4 +12,6 @@ You can optionally specify a [storage class](https://cloud.google.com/storage/do
 
 The configured bucket must exist.
 
+Uploads, removals, copies and renames are conditional: an upload fails if, while it is in progress, another session or another SFTPGo instance creates, replaces or removes the target file, a removal fails if the file was replaced or removed in the meantime, a copy or a rename fails if the target was created or replaced in the meantime. This also allows failed requests to be retried safely.
+
 This backend is very similar to the [S3](s3.md) backend, and it has similar limitations.
