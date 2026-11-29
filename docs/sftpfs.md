@@ -39,6 +39,8 @@ Buffering can be enabled by setting a buffer size (in MB) greater than 0. By ena
 
 Some SFTP servers (eg. AWS Transfer) do not support opening files read/write at the same time, you can enable buffering to work with them.
 
+With atomic uploads (`upload_mode` set to `1` or `2`) and buffering disabled, an upload that replaces an existing file is written to a temporary file on the remote server and renamed over the existing one: the remote server must allow renaming a file over an existing one, as OpenSSH does, and a quota enforced by the remote server must allow the temporary file in addition to the existing one.
+
 The equality check mode defines when two SFTP configurations are the same storage, which allows renames between them: by default the endpoint and the username must match, with `1` on both configurations the endpoint alone.
 
 Restrictions below the root are matched against the requested path as written, and the remote server decides which names reach the same file or directory. To make restrictions independent of the server's naming rules, map each area that needs different settings to its own [virtual folder](virtual-folders.md), whose prefix is the remote path of that area, see [Names that reach the same entry](config-file.md#names-that-reach-the-same-entry). A copy or a move between two names the server resolves to the same entry is not recognized as such: keep copy and move targets outside their source.

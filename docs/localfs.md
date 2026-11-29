@@ -27,3 +27,13 @@ On Linux, per-directory permissions are matched against the path as written, and
 On Windows and macOS, SFTPGo applies the settings configured for a path to the spellings the storage resolves to it, and on Windows refuses short names with a `~` and names ending with a dot or a space, as described in [Names that reach the same entry](config-file.md#names-that-reach-the-same-entry). To tell spellings apart it relies on what the storage reports: before relying on per-directory settings on a volume or an SMB share, verify that it reports a unique identifier for each file, on Windows keeps names with letters outside ASCII apart from ASCII ones, and generates short names only in the form with `~`, or not at all. On shares served by Samba, set `mangled names = no`: with the default value, `illegal`, and with `yes`, Samba resolves a short name for every long name.
 
 Windows stores file names in UTF-16: a byte that is not part of a valid UTF-8 sequence is stored as the replacement character (U+FFFD), so names that differ only in such bytes name the same file. Clients that send file names in UTF-8 are not affected.
+
+## Atomic uploads
+
+With atomic uploads (`upload_mode` set to `1` or `2`) an upload that replaces an existing file is written to a new file, and the existing file is served unchanged until the rename replaces it. As a consequence:
+
+- while the upload runs both files use disk space;
+- the new file gets the default permissions and the configured uid/gid: the permissions, ACLs and extended attributes of the replaced file are not preserved;
+- other hard links to the replaced file keep the previous content.
+
+An upload that continues the existing file, such as a resume or an OpenSSH `scp` upload, keeps the file, its permissions and its hard links, but moves it to the temporary path: until the upload completes the file is not available at its path.

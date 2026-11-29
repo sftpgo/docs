@@ -35,7 +35,7 @@ A filesystem action is started by SFTPGo to carry out the rule, it is not reques
 
 On local storage on Windows and macOS, a data retention path also applies to its directory stored with ASCII letters in another case, `/inbound` to `Inbound`, within the same mount; letters outside ASCII are compared as written.
 
-:information_source: Quota usage is tracked by SFTPGo in software, not by the kernel or by the storage: the counters are accounting kept by the application, so they describe the usage rather than enforce it and are approximate by construction. A process killed mid-transfer, files changed outside SFTPGo, or a bug in the accounting itself leave them off. Recalculation is part of the model: schedule the quota reset actions to rebuild the counters from the actual content; quota scans are also available via the REST API.
+:information_source: Disk quota and data transfer usage are tracked by SFTPGo in software, not by the kernel or by the storage: the counters are accounting kept by the application, the limits are checked against them, and they follow the storage approximately by construction. For example a process killed mid-transfer, concurrent operations on the same files or directories, pre-actions or event actions that change files, files changed outside SFTPGo, or a bug in the accounting itself leave them off. Recalculation is part of the model: schedule the quota reset actions to rebuild the counters from the actual content, preferably when the accounts are idle; quota scans are also available via the REST API. [Atomic uploads](config-file.md#upload_mode-flags) reduce the drift caused by concurrent uploads.
 
 The following placeholders are supported:
 
