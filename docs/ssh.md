@@ -133,7 +133,7 @@ SFTPGo supports a limited set of SSH commands for specific use cases. All comman
 
 Commands not in the default list must be explicitly enabled in the [configuration](config-file.md). Set `enabled_ssh_commands` to `*` to enable all supported commands.
 
-:warning: Hash commands read the entire file to compute the digest. For remote storage backends, this means downloading the file; for encrypted storage, this means decrypting it. The read requires the `download` [permission](access-control.md#per-directory-permissions) on the file's parent directory.
+:warning: Hash commands read the entire file to compute the digest. For remote storage backends, this means downloading the file; for encrypted storage, this means decrypting it. On Google Cloud Storage, `md5sum` returns the MD5 hash that Cloud Storage recorded for the object, when available. Objects created by composition, including uploads resumed by SFTPGo and parallel composite uploads, have no recorded MD5 hash and are read. A hash returned without reading the file involves no data transfer: it is not counted against the data transfer quota and it is not reported as a download. Every hash command requires the `download` [permission](access-control.md#per-directory-permissions) on the file's parent directory.
 
 ## Security features
 

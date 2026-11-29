@@ -241,4 +241,4 @@ The action succeeds when the server accepts the file and when a modified version
 
 ### Combined with Execute Before File Publish
 
-ICAP is the action type designed for [Execute Before File Publish](execute-before-file-publish.md): the upload is scanned while the file is still at its temporary path and is published when the action succeeds. When the action fails the upload is rejected with every option: **Delete** and **Quarantine** dispose of the temporary file, with **Ignore** SFTPGo removes it. A file that is not accepted never becomes visible; a sanitized version takes its place with **Overwrite**.
+ICAP is the action type designed for [Execute Before File Publish](execute-before-file-publish.md): the upload is scanned while the file is still at its temporary path and is published when the action succeeds. When the action fails the upload is rejected with every option: **Delete** and **Quarantine** dispose of the temporary file, with **Ignore** SFTPGo removes it. An upload that is not accepted never becomes visible, and the previous version of a replaced file stays in place; a sanitized version takes the place of the upload with **Overwrite**.

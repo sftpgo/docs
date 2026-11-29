@@ -64,6 +64,8 @@ Key endpoints:
 | GET | `/dirsize/{name}` | Directory size |
 | GET | `/statvfs/{name}` | Filesystem stats |
 
+`/create` receives the open flags in the `flags` query parameter: when they include `O_TRUNC` (`512`), the upload replaces the existing content.
+
 SFTPGo maps HTTP status codes to filesystem errors: `404` = file not found, `501` = not supported, `403` = permission denied, etc.
 
 ## Limitations

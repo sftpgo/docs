@@ -67,6 +67,13 @@ However, enabling buffering has trade-offs:
 
 Some SFTP servers (e.g., AWS Transfer) do not support opening files in read/write mode simultaneously. Enabling buffering provides a workaround.
 
+## Atomic uploads
+
+With atomic uploads (`upload_mode` set to `1` or `2`) and buffering disabled, an upload that replaces an existing file is written to a temporary file on the remote server and renamed over the existing file on completion. As a consequence:
+
+- the remote server must allow renaming a file over an existing one, as OpenSSH does: with servers that refuse it, the uploads that replace a file fail and the existing file stays unchanged;
+- while the upload runs both files are on the remote server, so a quota enforced by the remote server must allow the temporary file in addition to the existing one.
+
 ## Concurrent reads
 
 By default, SFTPGo uses concurrent reads when downloading files from the remote SFTP server. Some SFTP servers automatically delete files after a download — if you use such a server, disable concurrent reads to ensure compatibility.

@@ -4,7 +4,7 @@ description: "Integrate antivirus and DLP scanning in SFTPGo via the ICAP protoc
 
 # Antivirus Scanning with ICAP
 
-This tutorial shows how to configure automatic antivirus scanning for uploaded files using the ICAP protocol and the **Execute Before File Publish** feature. Uploaded files are scanned *before* they are published at their final path — if the scan detects a threat, the file is deleted or quarantined and never published.
+This tutorial shows how to configure automatic antivirus scanning for uploaded files using the ICAP protocol and the **Execute Before File Publish** feature. Uploaded files are scanned *before* they are published at their final path — if the scan detects a threat, the file is deleted or quarantined and never published. When the upload replaces an existing file, the previous version stays available while the scan runs and remains in place if the scan rejects the upload, see [Existing files](../execute-before-file-publish.md#existing-files).
 
 ## How It Works
 
@@ -12,7 +12,7 @@ This tutorial shows how to configure automatic antivirus scanning for uploaded f
 2. The file is written to a temporary location (`.sftpgo-upload.<id>.<filename>`).
 3. The ICAP action sends the file to an ICAP server (e.g., ClamAV via c-icap) for scanning.
 4. If the scan passes, the file is renamed to its final path and becomes visible.
-5. If the scan detects a threat, the temporary file is deleted or quarantined — the file never appears at its final path.
+5. If the scan detects a threat, the temporary file is deleted or quarantined — the uploaded file never appears at its final path.
 
 The temporary file is an ordinary file in the destination directory: the file pattern filter of step 2 hides it from users during the scan.
 

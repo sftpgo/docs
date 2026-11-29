@@ -34,6 +34,8 @@ The notification will indicate if an error is detected and so, for example, a pa
 
 The `pre-delete`, `pre-download` and `pre-upload` actions, will be called before deleting, downloading and uploading files. If the external command completes with a zero exit status or the HTTP notification response code is `200`, SFTPGo will allow the operation, otherwise the client will get a permission denied error. The `pre-delete` action also runs when a rename or a copy overwrites an existing file, and when a truncate request makes a file smaller.
 
+:information_source: Changes that a pre-action makes to the file of the operation, such as moving it elsewhere to keep a previous version, are not reflected in the quota. The hook can adjust the usage itself through the [REST API](rest-api.md): `PUT /api/v2/quotas/users/{username}/usage?mode=add` adds the given files and size to the current usage, `/api/v2/quotas/folders/{name}/usage` does the same for virtual folders. Otherwise schedule [quota scans](eventmanager.md#maintenance).
+
 If the `hook` defines a path to an external program, then this program can read the following environment variables:
 
 - `SFTPGO_ACTION`, supported action

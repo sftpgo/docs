@@ -110,7 +110,7 @@ Actions within a rule are executed **sequentially**, in the order they are liste
 - **Stop on failure** — If this action fails, skip all remaining actions in the rule; failure actions still run. Synchronous actions run before the others, so a failed synchronous action with this option skips every asynchronous action.
 - **Failure action** — Mark an action so that it only executes when a previous (non-failure) action has failed. This is useful for error notifications. Note: a failure action runs when *another action in the rule* fails, not when the triggering event itself fails (e.g., a failed download still runs the main action, not the failure action).
 - **Synchronous execution** — For upload events, execute the action synchronously: the client waits for the action to complete before receiving a response. Required for pre-events (pre-delete, pre-download, pre-upload). If pre-* sync actions succeed, the operation is allowed; otherwise the client receives a permission denied error. A `pre-delete` event also fires when a rename or a copy overwrites an existing file, and when a truncate request makes a file smaller. For on-demand rules, the run request waits for the synchronous actions and reports their outcome. Be mindful of client timeouts for long-running actions.
-- **Execute before file publish** — For upload events with atomic uploads enabled, run the action on the temporary file *before* it is renamed to its final path. On failure, the temporary file is removed and the file never appears at its final path. The temporary file is an ordinary file in the destination directory: a file pattern filter hiding `.sftpgo-upload*` keeps it out of the users' reach while the action runs. Useful for antivirus scanning (ICAP), content validation, or any processing that must complete before the file is published. Can be combined with "Synchronous execution" for client-side feedback. See [Execute Before File Publish](execute-before-file-publish.md) for details.
+- **Execute before file publish** — For upload events with atomic uploads enabled, run the action on the temporary file *before* it is renamed to its final path. On failure, the temporary file is removed and the uploaded file never appears at its final path; when the upload replaces an existing file, the previous version stays in place. The temporary file is an ordinary file in the destination directory: a file pattern filter hiding `.sftpgo-upload*` keeps it out of the users' reach while the action runs. Useful for antivirus scanning (ICAP), content validation, or any processing that must complete before the file is published. Can be combined with "Synchronous execution" for client-side feedback. See [Execute Before File Publish](execute-before-file-publish.md) for details.
 
 If you run multiple SFTPGo instances connected to the same data provider, you can choose whether to allow simultaneous execution for scheduled rules.
 
@@ -146,7 +146,7 @@ The following action types are available. Actions marked with details links have
 | **Folder quota reset** | Recalculate the disk quota usage for matching virtual folders. |
 | **Transfer quota reset** | Reset the transfer quota counters to zero for matching users. |
 
-:information_source: Quota usage is tracked by SFTPGo in software, updating the counters as each operation completes. Being application-level accounting, they follow the storage approximately: an operation interrupted part way, a change made outside SFTPGo, or a restart during a transfer moves the storage without a matching update. Schedule the quota reset actions to rebuild them from the actual content; quota scans are also available via the REST API.
+:information_source: Quota counters follow the storage approximately, see [Quota and limits](users.md#quota-and-limits). Schedule the quota reset actions to rebuild them from the actual content, preferably when the accounts are idle: a reset started by an event of the account runs while the account can still change its files.
 
 ### Lifecycle checks
 
@@ -191,6 +191,8 @@ Virtual folders can be combined with filesystem actions to operate across storag
 
 - **Source folder** — Overrides the filesystem used to read source files. By default, actions operate on the triggering user's filesystem. Specifying a source folder lets you read from a different location, which scheduled tasks need since no user context is available.
 - **Target folder** — Overrides the filesystem used to write target files. This enables cross-backend operations such as copying uploads to a different S3 bucket, archiving files to an external SFTP server, or accessing restricted areas of the same storage backend.
+
+Files written through a source or target folder are counted in the quota of that folder: give these folders a dedicated quota.
 
 When **both** a source folder and a target folder are specified, the action runs as a **system action** — it executes once (not per-user) with a special system identity, regardless of how many users match the rule's conditions.
 

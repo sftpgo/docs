@@ -8,14 +8,14 @@ description: "Run actions on uploaded files before they become visible in SFTPGo
 
 SFTPGo supports running actions on uploaded files **before** they are published at their final path. This feature is designed for use cases where files must be verified, scanned, or processed before being published — such as antivirus scanning, content validation, DLP checks, or format conversion.
 
-When enabled, an upload is written to a temporary file while the configured actions run. If all actions succeed, the file is renamed to its final path. If any action fails, the temporary file is removed, or quarantined by the action, and the file never appears at its final path.
+When enabled, an upload is written to a temporary file while the configured actions run. If all actions succeed, the file is renamed to its final path. If any action fails, the temporary file is removed, or quarantined by the action, and the uploaded content never appears at its final path. See [Existing files](#existing-files) for uploads to a file that already exists.
 
 Two modes are available:
 
 - **Asynchronous** ("Execute before file publish" only): the client receives a success response immediately without waiting for the actions to complete. Use it for long-running actions where client timeout is a concern.
 - **Synchronous** ("Execute before file publish" + "Synchronous execution"): the client waits for the actions to complete and receives success or failure. Use it when the client needs immediate feedback and timeout is acceptable.
 
-In both modes the file is not at its final path until all actions succeed. The temporary file is an ordinary file in the destination directory: configure the [file pattern filter](#step-2-configure-file-pattern-filter) below to hide it from the user and from anyone else who reaches that directory.
+In both modes the uploaded file is not at its final path until all actions succeed. The temporary file is an ordinary file in the destination directory: configure the [file pattern filter](#step-2-configure-file-pattern-filter) below to hide it from the user and from anyone else who reaches that directory.
 
 ## How It Works
 
@@ -26,7 +26,7 @@ In both modes the file is not at its final path until all actions succeed. The t
 3. The client receives a success response — the upload is complete from their perspective.
 4. The configured actions run on the temporary file in the background (e.g., antivirus scan via ICAP).
 5. If all actions pass: the file is renamed to its final path.
-6. If any action fails: the temporary file is removed, or quarantined by the action, and the file never appears at its final path.
+6. If any action fails: the temporary file is removed, or quarantined by the action, and the uploaded file never appears at its final path.
 
 ### Synchronous mode
 
@@ -36,9 +36,14 @@ In both modes the file is not at its final path until all actions succeed. The t
 4. If all actions pass: the file is renamed to its final path, the client receives a success response.
 5. If any action fails: the temporary file is removed, or quarantined by the action, and the client receives an error response.
 
+### Existing files
+
+- **Replaced file**: the client truncates the file when it opens it, as FTP `STOR`, WebDAV and HTTP uploads and most SFTP clients (WinSCP, FileZilla, OpenSSH `sftp`) do. The upload is written to a new temporary file and the previous version stays at the final path, accessible, while the upload and the actions run. It is replaced when the actions succeed and kept when they reject the upload.
+- **Continued file**: the client keeps the existing content, as a resume, an FTP `APPE` or an SFTP client that opens the file without truncating it do. On local and SFTP storage this includes OpenSSH `scp`, which opens the file without truncating it and truncates it at the end. The upload starts from the existing file, which is moved to the temporary path, so the actions scan the whole file. If they reject it, or with mode `1` the upload is interrupted, the whole file is removed, including its previous content.
+
 ## Requirements
 
-- **Atomic uploads must be enabled.** Set the environment variable `SFTPGO_COMMON__UPLOAD_MODE=1`. Mode `2` (atomic with resume support) also stages uploads, but it keeps interrupted uploads at their final path without running the actions: use mode `1`.
+- **Atomic uploads must be enabled.** Set the environment variable `SFTPGO_COMMON__UPLOAD_MODE=1`. Mode `2` (atomic with resume support) also stages uploads, but it keeps interrupted uploads at their final path without running the actions, replacing the previous version of the file (on S3, Google Cloud Storage and Azure Blob when the [flag that stores partial files](config-file.md#upload_mode-flags) is set): use mode `1`. With mode `1` an interrupted upload is removed and the previous version of a replaced file stays in place.
 - **A file pattern filter that hides the temporary files.** Without it, the temporary file appears in directory listings and can be downloaded, renamed or deleted like any other file, by the uploader and by every user who reaches that directory, while the actions run. With a deny pattern for `.sftpgo-upload*` and the **Hide** policy the temporary file is invisible to users; the configured actions read it regardless, since [event actions are not bound by file pattern filters](eventmanager.md#how-an-action-is-authorized).
 
 ## Configuration
@@ -81,7 +86,7 @@ The filter applies to all directories where uploads can occur, so you do not nee
 
 Create an action that will process the uploaded file. Supported action types include:
 
-- **ICAP** — Built-in antivirus/DLP scanning. Supports every storage backend (local, encrypted, S3, Azure, GCS, SFTP).
+- **ICAP** — Built-in antivirus/DLP scanning, on every backend listed in [Storage Backend Support](#storage-backend-support).
 - **HTTP** — Call an external webhook for custom validation.
 - **Command** — Run a local script or program.
 - **Any other action type** — Email notifications, filesystem operations, etc.
@@ -120,10 +125,11 @@ Combined with "Execute before file publish", a file the server does not accept i
 | AWS S3 | Yes | Rename uses server-side copy + delete |
 | Azure Blob Storage | Yes | Rename uses server-side copy + delete |
 | Google Cloud Storage | Yes | Rename uses server-side copy + delete |
-| SFTP (remote) | Yes | When buffer size is 0 (direct streaming) |
-| FTP (remote) | Yes | Rename via RNFR/RNTO |
+| SFTP (remote) | Yes | When buffer size is 0 (direct streaming). Uploads that replace a file require a server that renames over existing files, see [SFTP](sftpfs.md#atomic-uploads) |
+| FTP (remote) | Yes | Rename via RNFR/RNTO. Uploads that replace a file require a server that renames over existing files, see [FTP](ftpfs.md#limitations) |
+| HTTP (remote) | No | Atomic uploads are not supported |
 
-:information_source: Renaming on cloud storage involves a server-side copy followed by a delete. For very large files, this adds latency proportional to the file size. This overhead is in addition to the action processing time. On S3, Azure Blob, Google Cloud Storage and FTP backends staging is enabled as soon as one rule with "Execute before file publish" exists: every upload on these backends, by any user and whether or not it matches the rule, goes through the temporary file and the rename.
+:information_source: Renaming on cloud storage involves a server-side copy followed by a delete. For very large files, this adds latency proportional to the file size. This overhead is in addition to the action processing time. On S3, Azure Blob, Google Cloud Storage and FTP backends staging is enabled as soon as one rule with "Execute before file publish" exists: every upload on these backends, by any user and whether or not it matches the rule, goes through the temporary file and the rename. The rename publishes the file over whatever is at the final path at that moment: with staged uploads the last publish wins, also on the backends whose direct uploads are [conditional](s3.md#concurrent-changes).
 
 ## Client Behavior
 
@@ -141,9 +147,10 @@ Combined with "Execute before file publish", a file the server does not accept i
 
 Until the actions complete and the file is renamed:
 
-- **The final path does not exist.** It is absent from directory listings, and download, rename and delete on it fail with "file not found". This applies to every user and every connection, including the uploader's.
-- **Size checks from the uploading session work on SFTP and FTP.** Many clients verify an upload by requesting the attributes of the file they just sent. Within the SFTP or FTP session that performed the upload, such a request on the final path returns the size and modification time of the uploaded file while the actions run, so these clients report success. Any other session, and any other user, sees the final path as missing.
-- **WebDAV and HTTP verification requests report the file as missing.** These protocols send each request on its own connection, so a check performed after the upload (for example a `PROPFIND`) does not find the file until the actions complete; clients that verify uploads may report an error or retry. Use sync mode for these protocols.
+- **A new or continued file is not at its final path.** It is absent from directory listings, and download, rename and delete on it fail with "file not found". This applies to every user and every connection, including the uploader's.
+- **A replaced file keeps its previous version at the final path.** Listings, downloads, renames and deletes see the previous content, size and modification time. When the actions succeed the uploaded file is published at the final path, also if the previous version was renamed or deleted in the meantime.
+- **Size checks from the uploading session work on SFTP and FTP.** Many clients verify an upload by requesting the attributes of the file they just sent. Within the SFTP or FTP session that performed the upload, such a request on the final path returns the size and modification time of the uploaded file while the actions run, also when the previous version is still there, so these clients report success. Any other session, and any other user, sees the final path as missing for a new or continued file, or the previous version of a replaced file.
+- **WebDAV and HTTP verification requests see the uploaded file once the actions complete.** These protocols send each request on its own connection, so a check performed after the upload (for example a `PROPFIND`) reports a new or continued file as missing, or returns the previous version of a replaced file, until the actions complete; clients that verify uploads may report an error or retry. Use sync mode for these protocols.
 - **The temporary file** (`.sftpgo-upload.*`) is in the destination directory. With the file pattern filter of step 2 it is hidden from users and every operation on it is blocked; without the filter it is listed and accessible like any other file. The configured actions read it in either case.
 
 ## Interaction between staged and non-staged rules
@@ -153,7 +160,7 @@ When multiple rules match the same upload event, some with "Execute before file 
 1. Rules with "Execute before file publish" execute **first**, on the temporary file (before rename).
 2. If all staged actions succeed, the file is renamed to its final path.
 3. Rules **without** "Execute before file publish" (standard sync or async actions in separate rules) execute **after** the rename, on the file at its final path — the file is visible at this point.
-4. If any staged action fails, the file is never renamed. The upload is then reported to the other rules as a **failed** upload, like an upload interrupted by the client: a rule whose **Status filters** select the successful status does not run, a rule without a status filter runs with the failed status and finds nothing at the final path. Set **Status filters** to the successful status on rules that must react to published files alone.
+4. If any staged action fails, the file is never renamed. The upload is then reported to the other rules as a **failed** upload, like an upload interrupted by the client: a rule whose **Status filters** select the successful status does not run, a rule without a status filter runs with the failed status and finds at the final path nothing, or the previous version of a replaced file. Set **Status filters** to the successful status on rules that must react to published files alone.
 
 :warning: Standard sync actions in separate rules do **not** delay the uploader's response when staged actions are present. In async mode, the client receives OK immediately; in sync mode, only the staged actions block the client. In both cases, standard actions in other rules run after the rename, in the background. If you need an action to block the client AND run before the file is visible, use "Execute before file publish" combined with "Synchronous execution" on the same action in the same rule.
 
@@ -180,6 +187,6 @@ After the staged action completes and the file is renamed, any post-upload actio
 ## Limitations
 
 - **Requires atomic upload mode.** If atomic uploads are not enabled, the "Execute before file publish" option is ignored: actions with only this option are skipped and a warning is logged; actions that also have "Synchronous execution" run as regular synchronous actions on the file at its final path, so the file is visible while they run.
-- **SFTPFs with buffering.** Remote SFTP backends with `buffer_size > 0` do not support atomic uploads. Staged actions are not available for this configuration.
+- **SFTPFs with buffering and HTTPFs.** Remote SFTP backends with `buffer_size > 0` and HTTP backends do not support atomic uploads, so staged actions are not available for them.
 - **No client notification on failure (async mode only).** In async mode, the client receives a success response before actions run, so there is no protocol-level way to inform the client if an action fails. Use event rules with email or HTTP actions to notify administrators. In sync mode (both options enabled), the client receives the error directly.
 - **Filesystem rename/move actions are not recommended.** Actions that modify the file location (rename, move) during staged execution break the subsequent atomic rename — the temp file is no longer at the expected path. Use rename/move actions in separate post-upload rules instead, where they operate on the file at its final path.

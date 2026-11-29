@@ -43,7 +43,7 @@ A reference of SFTPGo-specific terms. Use it to quickly disambiguate concepts th
 : The server-wide definition of a virtual folder (name + backend + mapped path). A **virtual folder** on a user or group is a reference to a folder plus the *virtual path* at which it is mounted. One folder can be referenced by many users.
 
 **Quota**
-: Disk and transfer usage limits that SFTPGo tracks in software, updating the counters as each operation completes. Being application-level accounting, they describe the storage rather than define it and follow it approximately: an operation interrupted part way, a change made outside SFTPGo, or a restart during a transfer moves the storage without a matching update. Recalculation from the actual content is part of the model — the quota scan REST APIs and the Event Manager quota reset actions rebuild the counters — so schedule it to keep them aligned.
+: Disk and transfer usage limits that SFTPGo tracks in software. The counters follow the storage approximately and are rebuilt from the actual content by the quota scan REST APIs and the Event Manager quota reset actions: schedule them to keep the counters aligned. See [Quota and limits](users.md#quota-and-limits).
 
 **Quota (dedicated vs shared)**
 : A virtual folder's quota can be dedicated (the folder counts its own bytes/files) or shared with the user's own quota (value `-1`). Folders shared across users should always use a **dedicated** quota to keep counters accurate.

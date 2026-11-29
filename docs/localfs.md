@@ -64,6 +64,14 @@ File names are stored in UTF-16: a byte that is not part of a valid UTF-8 sequen
 
 When atomic uploads are enabled (`upload_mode` set to `1` or `2`), files are written to a temporary file in the same directory and renamed to the final path on completion. This is an atomic operation on local filesystems: the rename is instantaneous regardless of file size.
 
+An upload that replaces an existing file is written to a new file, and the existing file is served unchanged until the rename replaces it. As a consequence:
+
+- while the upload runs both files use disk space;
+- the new file gets the default permissions and the configured uid/gid: the permissions, ACLs and extended attributes of the replaced file are not preserved;
+- other hard links to the replaced file keep the previous content.
+
+An upload that [continues the existing file](execute-before-file-publish.md#existing-files), such as a resume or an OpenSSH `scp` upload, keeps the file, its permissions and its hard links, but moves it to the temporary path: until the upload completes the file is not available at its path.
+
 ## Symbolic links
 
 Clients cannot create symbolic links. The links present on the storage are followed as long as their target resolves inside the home directory; a link pointing outside it is rejected rather than followed. A link with an absolute target is not followed and cannot be read back, even when the target is inside the home directory: store links relative to the directory containing them. Because operations dereference a link to its target, a link can cross directories governed by different per-directory permissions, and renaming a relative link, or a directory holding it, changes where it leads. See [Symbolic links and permissions](config-file.md#symbolic-links-and-permissions) for how this interacts with per-directory permissions.

@@ -84,7 +84,7 @@ The **Disk quota and bandwidth limits** section holds:
 
 `0` means no limit everywhere.
 
-:information_source: Quota and data transfer usage are counters kept by SFTPGo: they follow what goes through it and drift when the storage changes in another way or a transfer is interrupted by a restart. Run a quota scan after changing the storage outside SFTPGo or restoring a backup, and schedule one with the [Event Manager](eventmanager.md) where the counters must stay accurate. `delayed_quota_update` in the [configuration](config-file.md#data-provider) batches the updates.
+:information_source: Quota and data transfer usage are counters kept by SFTPGo and follow the storage approximately. They can drift, for example when the storage changes outside SFTPGo, a transfer is interrupted by a restart, concurrent operations act on the same files or directories, or [pre-actions](custom-actions.md) and [Event Manager](eventmanager.md) actions change files. Schedule a quota scan with the Event Manager, preferably when the accounts are idle, and run one after changing the storage outside SFTPGo or restoring a backup. [Atomic uploads](config-file.md#upload_mode-flags) reduce the drift caused by concurrent uploads.
 
 :information_source: An upload is admitted against the usage recorded when it starts and is capped at the space left at that moment, so uploads running at the same time each see the same free space. A periodic check, about once a minute, stops the transfers that together exceed the quota, so a burst of concurrent uploads can momentarily exceed it by roughly what the client moves within that window. Once the usage is above the quota every further upload is refused. Allow a small margin when sizing tight quotas for clients that upload in parallel.
 
