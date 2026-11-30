@@ -12,6 +12,44 @@ Upgrading to the Enterprise edition of SFTPGo is supported starting from Open So
 
 If you're migrating from an open-source installation, please follow the guide here: [**Migration from Open-Source to Enterprise Edition**](tutorials/migrating.md)
 
+## Update November 30, 2026 - v2.8.20261130
+
+### New features
+
+- **SCIM deprovisioning**: SFTPGo now follows the whole lifecycle of the accounts defined in the Identity Provider, such as Okta or Microsoft Entra ID. Accounts are created at the first login and, through the new [SCIM 2.0 endpoint](scim.md), disabled automatically as soon as the person loses access in the IdP, over every protocol, SFTP, FTP and WebDAV included.
+- **Full post-quantum SSH**: host and user keys can use post-quantum ML-DSA signatures, pure or hybrid with Ed25519. Together with the hybrid ML-KEM key exchange, already supported, post-quantum algorithms are now available for both the key exchange and the authentication, and are used with the clients that support them. See [Post-quantum cryptography](ssh.md#post-quantum-cryptography).
+- **Conditional writes on cloud storage**: on S3 and Azure Blob, as already on Google Cloud Storage, uploads and copies detect concurrent changes and don't replace a file changed in the meantime. See Concurrent changes for [S3](s3.md#concurrent-changes) and [Azure Blob](azure-blob-storage.md#concurrent-changes).
+- **ACME**: renewals can follow the window suggested by the CA (ARI), domain changes apply without a restart, and the [`acme export`](tutorials/lets-encrypt-certificate.md#using-the-certificate-in-other-services) command shares the certificate with other services on the host.
+- OIDC: [account binding](oidc.md#account-binding) ties each account to an immutable identifier of the person in the Identity Provider, such as `sub`, so a person renamed in the IdP keeps the same account, with its files and settings.
+- SFTP: added the `limits@openssh.com` extension, which announces the server limits, such as the maximum read and write sizes, so clients can size their requests accordingly.
+- FTP: [passive port multiplexing](ftp.md#passive-port-multiplexing) serves many concurrent passive transfers through a few ports, where exposing a large port range is not possible.
+- Event Manager: [on-demand rules](eventmanager.md#running-on-demand-rules) accept inputs, read by the templates as `{{.Inputs.<key>}}`, and can run actions synchronously: the request waits for them and its response reports whether they succeeded, so an external system can start a rule and know its outcome.
+- REST API: moves and copies from the user API can [run in the background](rest-api.md#user-api-moving-and-copying-in-the-background): the request returns a task to poll for the outcome, so long copies, such as moves across cloud storages, are not bound by the HTTP timeouts.
+- REST API: new endpoints check the storage of a user, as it results at login with the group settings applied, or of a virtual folder, confirming connectivity, credentials and list access.
+- REST API: lists can be paged with `from`, the name of the last object of the previous page: each page takes the same time wherever it starts, and objects added or deleted meanwhile do not shift the next pages.
+- WebAdmin: lists, such as users, groups and folders, now load their data using `from` instead of an offset, and the user and group pages are lighter with many virtual folders, reducing loading times and memory usage on large installations.
+- Backups: a restore from the WebAdmin runs in the background and the "Maintenance" page shows its outcome; the REST API does the same with `async=true` on `loaddata`. See [Backups and restores](data-provider.md#backups-and-restores).
+- Shares: the [`shares-require-legal-agreement`](tutorials/shares.md#requiring-a-legal-agreement) option requires users to enable the legal agreement on every share they create or update.
+- Google Cloud Storage: `md5sum` returns the MD5 stored by GCS.
+
+### Bug fixes
+
+- Several improvements and fixes to quota accounting, transfer limits, concurrency and input validation, following the reports of Anthropic's OSS Scanner against our open source core.
+- Google Cloud Storage: overwrites failed with staged upload rules.
+- Backups: a restored admin not already present lost the second factor.
+- WebAdmin and WebClient: after an upgrade the login page could keep loading until the browser cache was cleared.
+- Local storage: quota scans failed on directories whose names are not valid UTF-8.
+- Keyboard interactive authentication: external auth hooks that only verify passwords work again.
+
+### Behavior changes
+
+- Clients can no longer create symbolic links and `symlink_mode` is ignored, see [Symbolic link creation](migration.md#symbolic-link-creation). To expose a directory in more places, or to share it between users, use [virtual folders](virtual-folders.md), which can also serve a [sub-path](virtual-folders.md#sub-path) of the folder or [expose selected sub-paths](virtual-folders.md#exposed-sub-paths).
+- FTP: the non standard `COMB` command and the `combine_support` setting are removed.
+- SSH: DSA keys are no longer supported, a configured `ssh-dss` host key is ignored with a warning.
+- WebDAV: the MIME type is detected from the extension only and the MIME type cache settings are removed.
+- [`idle_timeout`](config-file.md#common) is at least one minute, so idle and unauthenticated connections are always closed: `0` no longer disables the idle checks.
+- Web interfaces: static files are served under a per-build prefix, `/static/<commit hash>/`; the unversioned `/static/` prefix still works for external references.
+
 ## Update October 28, 2026 - v2.8.20261028
 
 ### New features

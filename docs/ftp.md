@@ -72,7 +72,9 @@ In passive mode, the server opens a port for the client to connect to. Configura
 
 ### Passive port multiplexing
 
-By default each passive transfer listens on its own port of the range, so the range must include a port for every passive transfer running at the same time. With `passive_port_multiplexing` set to `true` on a binding, a few ports are enough: the ports of the binding passive port range are shared among its clients, and each data connection is routed to its client by source IP address. Enable it only if you cannot expose a port for each concurrent passive transfer, otherwise keep the dedicated ports.
+Passive port multiplexing serves many concurrent passive transfers through a few ports, for networks where exposing a large port range is not possible, such as firewalls, load balancers or container platforms that publish a limited number of ports.
+
+Without multiplexing, each passive transfer listens on its own port of the range, so the range must include a port for every passive transfer running at the same time. With `passive_port_multiplexing` set to `true` on a binding, the ports of the binding passive port range are shared among its clients, and each data connection is routed to its client by source IP address. Enable it only if you cannot expose a port for each concurrent passive transfer, otherwise keep the dedicated ports.
 
 The passive port range of a binding is its own `passive_port_range`, or the global one if the binding does not set it.
 

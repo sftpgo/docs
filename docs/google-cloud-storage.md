@@ -56,7 +56,9 @@ When HNS is enabled (`Hierarchical Namespace = 1`), SFTPGo uses the Cloud Storag
 
 ## Concurrent changes
 
-Uploads, removals, copies and renames are conditional: an upload fails if, while it is in progress, another session or another SFTPGo instance creates, replaces or removes the target file, a removal fails if the file was replaced or removed after SFTPGo read it, a copy or a rename fails if the target was created or replaced in the meantime. This also allows failed requests to be retried safely.
+Uploads, copies and removals are conditional: an upload fails if, while it is in progress, another session or another SFTPGo instance creates, replaces or removes the target file, a copy fails if the target was created or replaced after SFTPGo read it, a removal fails if the file was replaced or removed in the meantime. This also allows failed requests to be retried safely.
+
+A rename is a copy followed by the removal of the source, and both steps are conditional: if the source is replaced after the copy, the removal fails and both the source and the copy at the target are kept. On buckets with [Hierarchical Namespace](#hierarchical-namespace-hns) a directory rename is a single folder operation instead.
 
 ## Limitations
 

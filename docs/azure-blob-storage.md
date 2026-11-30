@@ -57,7 +57,9 @@ This is enabled by default and can be disabled by setting the `SFTPGO_HOOK__AZBL
 
 ## Concurrent changes
 
-Uploads, removals, copies and renames are conditional: an upload fails if, while it is in progress, another session or another SFTPGo instance creates, replaces or removes the target file, a removal fails if the file was replaced after SFTPGo read it, a copy or a rename fails if the target was created or replaced in the meantime. The file is then left as the other change made it.
+Uploads, copies and removals are conditional: an upload fails if, while it is in progress, another session or another SFTPGo instance creates, replaces or removes the target file, a copy fails if the target was created or replaced after SFTPGo read it, a removal fails if the file was replaced in the meantime. The file is then left as the other change made it.
+
+A rename is a copy followed by the removal of the source, and both steps are conditional: if the source is replaced after the copy, the removal fails and both the source and the copy at the target are kept.
 
 ## Limitations
 

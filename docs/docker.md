@@ -8,14 +8,14 @@ SFTPGo Enterprise is accessible through our Docker repository: `registry.sftpgo.
 
 ## Latest tags
 
-- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261028
-- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261028-plugins
-- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261028-distroless
-- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261028-distroless-plugins
-- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261028-fips
-- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261028-plugins-fips
-- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261028-distroless-fips
-- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261028-distroless-plugins-fips
+- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261130
+- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261130-plugins
+- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261130-distroless
+- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261130-distroless-plugins
+- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261130-fips
+- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261130-plugins-fips
+- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261130-distroless-fips
+- registry.sftpgo.com/sftpgo/sftpgo:v2.8.20261130-distroless-plugins-fips
 
 ## How to use the SFTPGo image
 
@@ -201,7 +201,7 @@ replicaCount: 2
 # Use the Enterprise image with plugins
 image:
   repository: registry.sftpgo.com/sftpgo/sftpgo
-  tag: v2.8.20261028-plugins
+  tag: v2.8.20261130-plugins
 
 # Enable protocols
 sftpd:
