@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2173,6 +2173,7 @@ The <code>hook</code> can be defined as the absolute path of your program or an 
 For cloud backends directories are virtual, they are created implicitly when you upload a file and are implicitly removed when the last file within a directory is removed. The <code>mkdir</code> and <code>rmdir</code> notifications are sent only when a directory is explicitly created or removed.</p>
 <p>The notification will indicate if an error is detected and so, for example, a partial file is uploaded.</p>
 <p>The <code>pre-delete</code>, <code>pre-download</code> and <code>pre-upload</code> actions, will be called before deleting, downloading and uploading files. If the external command completes with a zero exit status or the HTTP notification response code is <code>200</code>, SFTPGo will allow the operation, otherwise the client will get a permission denied error.</p>
+<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Changes that a pre-action makes to the file of the operation, such as moving it elsewhere to keep a previous version, are not reflected in the quota. The hook can adjust the usage itself through the <a href="../rest-api/">REST API</a>: <code>PUT /api/v2/quotas/users/{username}/usage?mode=add</code> adds the given files and size to the current usage, <code>/api/v2/quotas/folders/{name}/usage</code> does the same for virtual folders. Otherwise schedule quota scans with the <a href="../eventmanager/">event manager</a>.</p>
 <p>If the <code>hook</code> defines a path to an external program, then this program can read the following environment variables:</p>
 <ul>
 <li><code>SFTPGO_ACTION</code>, supported action</li>
@@ -2220,6 +2221,7 @@ The program must finish within 30 seconds.</p>
 <li><code>role</code>, string. Included if the user who executed the action has a role</li>
 <li><code>timestamp</code>, int64. Event timestamp as nanoseconds since epoch</li>
 <li><code>metadata</code>, struct. Object metadata. Both the keys and the values are string. Omitted if there is no metadata</li>
+<li><code>path_base64</code>, <code>target_path_base64</code>, <code>virtual_path_base64</code>, <code>virtual_target_path_base64</code>, string. The corresponding path base64 encoded, included only if the path is not valid UTF-8. JSON strings cannot represent such paths, so in <code>path</code>, <code>target_path</code>, <code>virtual_path</code> and <code>virtual_target_path</code> the invalid bytes are replaced with U+FFFD</li>
 </ul>
 <p>The HTTP hook will use the global configuration for HTTP clients and will respect the retry, TLS and headers configurations. See the HTTP Clients (<code>http</code>) section of the <a href="../config-file/#http-clients">config reference</a>.</p>
 <p>The <code>pre-*</code> actions are always executed synchronously while the other ones are asynchronous. You can specify the actions to run synchronously via the <code>execute_sync</code> configuration key. Executing an action synchronously means that SFTPGo will not return a result code to the client (which is waiting for it) until your hook have completed its execution. If your hook takes a long time to complete this could cause a timeout on the client side, which wouldn't receive the server response in a timely manner and eventually drop the connection.
@@ -2248,7 +2250,7 @@ After a hook failure, the uploaded size is removed from the quota if SFTPGo is a
 <li><code>SFTPGO_PROVIDER_IP</code>, the action was executed from this IP address</li>
 <li><code>SFTPGO_PROVIDER_ROLE</code>, the action was executed by an admin with this role</li>
 <li><code>SFTPGO_PROVIDER_TIMESTAMP</code>, event timestamp as nanoseconds since epoch</li>
-<li><code>SFTPGO_PROVIDER_OBJECT</code>, object serialized as JSON with sensitive fields removed</li>
+<li><code>SFTPGO_PROVIDER_OBJECT</code>, object serialized as JSON with sensitive fields removed. It is empty if the object exceeds the environment size limits of the operating system and the program cannot be started with it</li>
 </ul>
 <p>Global environment variables are cleared, for security reasons, when the script is called. You can set additional environment variables in the "command" configuration section.
 The program must finish within 15 seconds.</p>
@@ -2334,10 +2336,10 @@ The program must finish within 15 seconds.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

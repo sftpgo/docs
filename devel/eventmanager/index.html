@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1977,8 +1977,8 @@
 <p>The Event Manager allows an administrator to configure HTTP notifications, commands execution, email notifications and carry out certain server operations based on server events or schedules.</p>
 <p>The following actions are supported:</p>
 <ul>
-<li><code>HTTP notification</code>. You can notify an HTTP/S endpoing via GET, POST, PUT, DELETE methods. You can define custom headers, query parameters and a body for POST and PUT request. Placeholders are supported for username, body, header and query parameter values.</li>
-<li><code>Command execution</code>. You can launch custom commands passing parameters via environment variables. Placeholders are supported for environment variable values. <img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Allowing any system command could pose a security risk, they are disabled by default.</li>
+<li><code>HTTP notification</code>. You can notify an HTTP/S endpoing via GET, POST, PUT, DELETE methods. You can define custom headers, query parameters and a body for POST and PUT request. Placeholders are supported for username, body, header and query parameter values. In the body and in the multipart parts, placeholder values are escaped according to the <code>Content-Type</code>: JSON escaped for JSON types (<code>application/json</code>, <code>text/json</code> and types ending in <code>+json</code>), XML escaped for XML types (<code>application/xml</code>, <code>text/xml</code> and types ending in <code>+xml</code>), HTML escaped for <code>text/html</code>, URL encoded for <code>application/x-www-form-urlencoded</code>, and inserted as they are for any other type. Since the values are already escaped, do not place placeholders inside XML CDATA sections.</li>
+<li><code>Command execution</code>. You can launch custom commands passing parameters via environment variables. Placeholders are supported for environment variable values. <img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Commands are disabled by default and only the ones listed in <a href="../config-file/#event_manager"><code>enabled_commands</code></a> can be executed. The list does not restrict the arguments and environment variables an action sets: an enabled program that uses them to run other programs or load code lets administrators with the <code>*</code> permission run arbitrary code as the SFTPGo service account. Placeholder values, such as file names, come from the users who trigger the event: commands must handle them as untrusted input.</li>
 <li><code>Email notification</code>. Placeholders are supported in subject and body. The email will be sent as plain text. For this action to work you have to configure an SMTP server in the SFTPGo configuration file.</li>
 <li><code>Backup</code>. A backup will be saved in the configured backup directory. The backup will contain the week day and the hour in the file name.</li>
 <li><code>Rotate log file</code>. If file logging is enabled, the log file will be rotated regardless of its size.</li>
@@ -2000,8 +2000,10 @@
 </ul>
 </li>
 </ul>
+<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> In the templates of the <code>Identity Provider account check</code> action, set the username to <code>{{.Name}}</code>, the name the login maps to. The action looks up the account by that name and writes the account the template names: a template that renders another value, such as an <code>{{.IDPField&lt;fieldname&gt;}}</code> placeholder, updates a different account with the credentials of the account looked up, and an admin login receives the permissions of that other account.</p>
 <p>A filesystem action is started by SFTPGo to carry out the rule, it is not requested by the account, so it runs with the access the action needs rather than with the access the account has: inside the filesystem it operates on, the per-directory permissions of the user are raised to full access, the file pattern filters are not applied, and the bandwidth limits and the data transfer quota of the user do not bound it. Paths resolve inside the home directory and the virtual folders mapped for that user. The authorization decision belongs to the rule: its conditions select the users and the events the action runs for.</p>
-<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Quota usage is tracked by SFTPGo in software, not by the kernel or by the storage: the counters are accounting kept by the application, so they describe the usage rather than enforce it and are approximate by construction. A process killed mid-transfer, files changed outside SFTPGo, or a bug in the accounting itself leave them off. Recalculation is part of the model: schedule the quota reset actions to rebuild the counters from the actual content; quota scans are also available via the REST API.</p>
+<p>On local storage on Windows and macOS, a data retention path also applies to its directory stored with ASCII letters in another case, <code>/inbound</code> to <code>Inbound</code>, within the same mount; letters outside ASCII are compared as written.</p>
+<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Disk quota and data transfer usage are tracked by SFTPGo in software, not by the kernel or by the storage: the counters are accounting kept by the application, the limits are checked against them, and they follow the storage approximately by construction. For example a process killed mid-transfer, concurrent operations on the same files or directories, pre-actions or event actions that change files, files changed outside SFTPGo, or a bug in the accounting itself leave them off. Recalculation is part of the model: schedule the quota reset actions to rebuild the counters from the actual content, preferably when the accounts are idle; quota scans are also available via the REST API. <a href="../config-file/#upload_mode-flags">Atomic uploads</a> reduce the drift caused by concurrent uploads.</p>
 <p>The following placeholders are supported:</p>
 <ul>
 <li><code>{{.Name}}</code>. Username, virtual folder name, admin username for provider events, domain name for TLS certificate events.</li>
@@ -2010,12 +2012,14 @@
 <li><code>{{.StatusString}}</code>. Status as string. Possible values "OK", "KO".</li>
 <li><code>{{.ErrorString}}</code>. Error details. Replaced with an empty string if no errors occur.</li>
 <li><code>{{.VirtualPath}}</code>. Path seen by SFTPGo users, for example <code>/adir/afile.txt</code>.</li>
+<li><code>{{.VirtualPathBase64}}</code>. VirtualPath base64 encoded. Names that are not valid UTF-8 are preserved, while in JSON and XML bodies the other path placeholders replace the invalid bytes with U+FFFD.</li>
 <li><code>{{.VirtualDirPath}}</code>. Parent directory for VirtualPath, for example if VirtualPath is "/adir/afile.txt", VirtualDirPath is "/adir".</li>
 <li><code>{{.FsPath}}</code>. Full filesystem path, for example <code>/user/homedir/adir/afile.txt</code> or <code>C:/data/user/homedir/adir/afile.txt</code> on Windows.</li>
 <li><code>{{.ObjectName}}</code>. File/directory name, for example <code>afile.txt</code> or provider object name.</li>
 <li><code>{{.ObjectType}}</code>. Object type for provider events: <code>user</code>, <code>group</code>, <code>admin</code>, etc.</li>
 <li><code>{{.Ext}}</code>. File extension, for example <code>.txt</code> if the filename is <code>afile.txt</code>.</li>
 <li><code>{{.VirtualTargetPath}}</code>. Virtual target path for rename and copy operations.</li>
+<li><code>{{.VirtualTargetPathBase64}}</code>. VirtualTargetPath base64 encoded.</li>
 <li><code>{{.VirtualTargetDirPath}}</code>. Parent directory for VirtualTargetPath.</li>
 <li><code>{{.TargetName}}</code>. Target object name for rename and copy operations.</li>
 <li><code>{{.FsTargetPath}}</code>. Full filesystem target path for rename and copy operations.</li>
@@ -2029,7 +2033,7 @@
 <li><code>{{.Email}}</code>. For filesystem events, this is the email associated with the user performing the action. For the provider events, this is the email associated with the affected user or admin. Blank in all other cases.</li>
 <li><code>{{.ObjectData}}</code>. Provider object data serialized as JSON with sensitive fields removed.</li>
 <li><code>{{.ObjectDataString}}</code>. Provider object data as JSON escaped string with sensitive fields removed.</li>
-<li><code>{{.RetentionReports}}</code>. Data retention reports as zip compressed CSV files. Supported as email attachment, file path for multipart HTTP request and as single parameter for HTTP requests body. Data retention reports contain details on the number of files deleted and the total size deleted for each folder.</li>
+<li><code>{{.RetentionReports}}</code>. Data retention reports as zip compressed CSV files. Supported as email attachment, file path for multipart HTTP request and as single parameter for HTTP requests body. Data retention reports contain details on the number of files deleted and the total size deleted for each configured folder and for each folder where files were deleted or that could not be checked. At most 10000 folders are included for each rule execution, the configured folders are always included and marked if the report is truncated.</li>
 <li><code>{{.IDPField&lt;fieldname&gt;}}</code>. Identity Provider custom fields containing a string.</li>
 <li><code>{{.Metadata}}</code>. Cloud storage metadata for the downloaded file serialized as JSON.</li>
 <li><code>{{.MetadataString}}</code>. Cloud storage metadata for the downloaded file as JSON escaped string.</li>
@@ -2047,6 +2051,7 @@ The following trigger events are supported:</p>
 <li><code>Identity Provider login</code>, this trigger is generated when a user/admin logs in using an external Identity Provider.</li>
 </ul>
 <p>You can further restrict a rule by specifying additional conditions that must be met before the rule’s actions are taken. For example you can react to uploads only if they are performed by a particular user or using a specified protocol.</p>
+<p>Path conditions are a comparison of text. For files on local storage on Windows and macOS, pattern and path are compared with their ASCII letters in lowercase: <code>/incoming/*.txt</code> matches <code>/INCOMING/A.TXT</code>, and an inverse pattern excludes every case of what it names. Write ranges with letters of one case (<code>[a-z]</code> or <code>[A-Z]</code>). Letters outside ASCII are compared as written, so <code>/études/*</code> does not match <code>/ÉTUDES/a.txt</code>. On any other storage a pattern is matched as written, letter case included.</p>
 <p>Actions such as user quota reset, transfer quota reset, data retention check, folder quota reset and filesystem events are executed for all matching users if the trigger is a schedule or for the affected user if the trigger is a provider event or a filesystem action.</p>
 <p>Actions are executed in a sequential order except for sync actions that are executed before the others. For each action associated to a rule you can define the following settings:</p>
 <ul>
@@ -2139,10 +2144,10 @@ The following trigger events are supported:</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

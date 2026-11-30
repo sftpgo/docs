@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1403,6 +1403,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local filesystem
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -1419,6 +1437,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#atomic-uploads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atomic uploads
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1952,6 +2000,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#atomic-uploads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atomic uploads
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -2018,12 +2085,24 @@
 <h1 id="local-filesystem">Local filesystem</h1>
 <p>SFTPGo allow to restrict users to a specified directory on local filesystem, their "Home Dir".</p>
 <p>To add a mapping for a directory outside the Home Dir you have to create a virtual folder, symbolic links outside the home directory are not allowed. Renaming between the home directory and a virtual folder, or between two virtual folders, is performed as a copy followed by a delete even when both are on local storage, see <a href="../virtual-folders/">Virtual folders</a> for the details.</p>
-<p>Within the home directory, clients holding the <code>create_symlinks</code> permission can create symbolic links when enabled by <code>symlink_mode</code> (disabled by default), and links are followed as long as their target resolves inside the home directory. Links are stored relative to the directory containing them; a link with an absolute target, created directly on the filesystem or through an older SFTPGo version, is not followed and cannot be read back, even when the target is inside the home directory. Because operations dereference a link to its target, a link can cross directories governed by different per-directory permissions. See <a href="../config-file/#symbolic-links-and-permissions">Symbolic links and permissions</a> for how this interacts with per-directory permissions and the <code>symlink_mode</code> setting that controls link creation.</p>
-<p>For environments with strict isolation requirements, provision each user from an empty directory that contains no symbolic links; symbolic-link creation is disabled by default. A link cannot escape the home directory, but as described above it can cross areas of the same tree governed by different per-directory permissions.</p>
-<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> The home directory is reached by resolving its path, so the directories that lead to it decide where a session lands. A redirection placed on that path — a symbolic link, a Windows junction, a bind mount — is followed, and the session is served from wherever it leads, with the privileges of the account SFTPGo runs under. Keep the home directory and every directory above it under administrative control and writable only by trusted accounts: provision them under a base directory reserved for them, as <code>users_base_dir</code> does, and give clients write access below their home rather than around it. This matters most where clients also hold local accounts on the host. The same applies to the mapped path of a <a href="../virtual-folders/">virtual folder</a>.</p>
+<p>Clients cannot create symbolic links. The links present on the storage are followed as long as their target resolves inside the home directory; a link pointing outside it is rejected rather than followed. A link with an absolute target is not followed and cannot be read back, even when the target is inside the home directory: store links relative to the directory containing them. Because operations dereference a link to its target, a link can cross directories governed by different per-directory permissions, and renaming a relative link, or a directory holding it, changes where it leads. See <a href="../config-file/#symbolic-links-and-permissions">Symbolic links and permissions</a> for how this interacts with per-directory permissions.</p>
+<p>For environments with strict isolation requirements, provision each user from an empty directory that contains no symbolic links. A link cannot escape the home directory, but as described above it can cross areas of the same tree governed by different per-directory permissions.</p>
+<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> The home directory is reached by resolving its path, so the directories that lead to it decide where a session lands. A redirection placed on that path — a symbolic link, a Windows junction, a bind mount — is followed, and the session is served from wherever it leads, with the privileges of the account SFTPGo runs under. Keep the home directory and every directory above it under administrative control and writable only by trusted accounts: provision them under a base directory reserved for them, as <code>users_base_dir</code> does, and give clients write access below their home rather than around it. This matters most where clients also hold local accounts on the host. The same applies to the mapped path of a <a href="../virtual-folders/">virtual folder</a>: a mapped path inside a home directory sits below directories that user can rename, so map folders outside the users' home directories.</p>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Path confinement operates on path resolution: it constrains where symbolic links may lead, not what the filesystem itself presents beneath the home directory. A mount point — including a Linux bind mount or a special filesystem such as <code>/proc</code> — is traversed transparently, like the ordinary directory it appears as, and special files created directly on the filesystem (device nodes, named pipes) are accessed as such. A client cannot create any of these through SFTPGo; they only appear when placed there with administrative privileges on the host, and whatever is mounted or placed inside a user's home is then reachable under that home's permissions. Keep mount points, special filesystems and device files out of the provisioned tree unless you intend to expose their contents.</p>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> On Windows, a client cannot create directory junctions (or other mount-point reparse points) through SFTPGo. During path resolution a junction created directly on the filesystem (for example with <code>mklink /J</code>) is treated like a symbolic link and, since a junction stores an absolute target, access through it is expected to fail rather than be followed. This handling comes from the underlying runtime, not from SFTPGo itself: do not rely on it as an isolation boundary and avoid creating junctions inside a user's home directory.</p>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Hard links are not symbolic links: a client cannot create one through SFTPGo, and because a hard link is a second name for the same file rather than a pointer to a path, there is nothing for SFTPGo to resolve or confine. A hard link created directly on the filesystem inside a user's home exposes the linked file's contents under the home's permissions, regardless of the per-directory permissions configured for the file's original location. Do not create hard links inside a user's home that reference files you restrict elsewhere.</p>
+<p>A home directory generated from <code>users_base_dir</code> is named after the username, so two usernames that the storage treats as the same name share it, for example <code>Bob</code> and <code>bob</code> on Windows and macOS. When usernames are not chosen by an administrator, as with <a href="../external-auth/">external authentication</a> or <a href="../oidc/">OpenID Connect</a>, set <a href="../config-file/#data-provider"><code>naming_rules</code></a> to <code>6</code>, which allows only ASCII usernames and stores them in lowercase, or set the home directory of each account explicitly. An account whose username contains <code>~</code> needs an explicit home directory: on Windows <code>~</code> marks short names, which can reach another directory.</p>
+<p>On Linux, per-directory permissions are matched against the path as written, and the server of a network share decides which names reach the same file. For per-directory settings on a network share, use a share that keeps names distinct, such as an NFS export of a file system that distinguishes letter case or a Samba share with <code>case sensitive = yes</code> and <code>mangled names = no</code>, or map each area to its own <a href="../virtual-folders/">virtual folder</a>. On an SMB/CIFS mount of a share that ignores letter case, the Linux client can report different identifiers for two spellings of one file: keep the default <code>serverino</code> mount option, even when the kernel log suggests <code>noserverino</code>.</p>
+<p>On Windows and macOS, SFTPGo applies the settings configured for a path to the spellings the storage resolves to it, and on Windows refuses short names with a <code>~</code> and names ending with a dot or a space, as described in <a href="../config-file/#names-that-reach-the-same-entry">Names that reach the same entry</a>. To tell spellings apart it relies on what the storage reports: before relying on per-directory settings on a volume or an SMB share, verify that it reports a unique identifier for each file, on Windows keeps names with letters outside ASCII apart from ASCII ones, and generates short names only in the form with <code>~</code>, or not at all. On shares served by Samba, set <code>mangled names = no</code>: with the default value, <code>illegal</code>, and with <code>yes</code>, Samba resolves a short name for every long name.</p>
+<p>Windows stores file names in UTF-16: a byte that is not part of a valid UTF-8 sequence is stored as the replacement character (U+FFFD), so names that differ only in such bytes name the same file. Clients that send file names in UTF-8 are not affected.</p>
+<h2 id="atomic-uploads">Atomic uploads</h2>
+<p>With atomic uploads (<code>upload_mode</code> set to <code>1</code> or <code>2</code>) an upload that replaces an existing file is written to a new file, and the existing file is served unchanged until the rename replaces it. As a consequence:</p>
+<ul>
+<li>while the upload runs both files use disk space;</li>
+<li>the new file gets the default permissions and the configured uid/gid: the permissions, ACLs and extended attributes of the replaced file are not preserved;</li>
+<li>other hard links to the replaced file keep the previous content.</li>
+</ul>
+<p>An upload that continues the existing file, such as a resume or an OpenSSH <code>scp</code> upload, keeps the file, its permissions and its hard links, but moves it to the temporary path: until the upload completes the file is not available at its path.</p>
 
 
 
@@ -2099,10 +2178,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

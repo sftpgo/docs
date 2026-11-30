@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2031,23 +2031,27 @@
 <p>SFTPGo uses multipart uploads and parallel downloads for storing and retrieving files from S3.</p>
 <p>For multipart uploads you can customize the parts size and the upload concurrency. Please note that if the upload bandwidth between the client and SFTPGo is greater than the upload bandwidth between SFTPGo and S3 then the client should wait for the last parts to be uploaded to S3 after finishing uploading the file to SFTPGo, and it may time out. Keep this in mind if you customize these parameters.</p>
 <p>The configured bucket must exist.</p>
+<p>Uploads to AWS S3 are conditional: an upload fails if, while it is in progress, another session or another SFTPGo instance creates, replaces or removes the target file. The file is then left as the other change made it. Copies and renames are conditional too: they fail if the target was created or replaced, or the source replaced, after SFTPGo read them. On S3-compatible services uploads, copies and renames are not conditional and the last change wins: some services ignore the conditional requests, others reject valid ones.</p>
 <p>Some SFTP commands don't work over S3:</p>
 <ul>
 <li><code>chown</code> and <code>chmod</code> will fail. If you want to silently ignore these commands set <code>setstat_mode</code> to <code>1</code> or <code>2</code> in your configuration file</li>
-<li><code>truncate</code>, <code>symlink</code>, <code>readlink</code> are not supported</li>
+<li><code>truncate</code> and <code>readlink</code> are not supported</li>
 <li>opening a file for both reading and writing at the same time is not supported</li>
-<li>resuming uploads is tricky and disabled by default</li>
+<li>resuming uploads is disabled by default: it can be enabled for files up to <code>resume_max_size</code>, SFTPGo rewrites the whole object on resume, and an interrupted upload leaves something to resume only with the <a href="../config-file/#upload_mode-flags">flag that stores partial files</a> for the backend</li>
 </ul>
 <p>Other notes:</p>
 <ul>
 <li>Directories are not real objects: the entries are derived from the object keys, so an upload brings the path prefixes it needs into existence. An object whose key has an empty, <code>.</code> or <code>..</code> segment names no entry: it is not listed, and removing the directory that holds it keeps the directory until the object is removed with the provider tools.</li>
+<li>The bucket accepts an object below an existing file, which creates a name that is both a file and a directory: clients cannot open it as a directory. Standard clients upload into the directories they browse to, so they work as expected: such a name comes from a client that writes to a path below an existing file. Uploads that create their missing parent directories (WebClient folder uploads, <code>mkdir_parents</code> in the REST API), copies, renames and the filesystem actions of the Event Manager check, before writing, that every existing component of the target path is a directory. Plain uploads and directory creations are written directly, as the bucket allows, with no extra request: their missing parent directories appear implicitly and, written below an existing file, they create such a name. Each check is a separate request from the write: an object stored by another client in between can still create such a name.</li>
 <li><code>rename</code> is a two step operation: server-side copy and then deletion. So, it is not atomic as for local filesystem.</li>
 <li>We don't support renaming non empty directories since we should rename all the contents too and this could take a long time: think about directories with thousands of files: for each file we should do an AWS API call.</li>
 <li>For server side encryption, you have to configure the mapped bucket to automatically encrypt objects.</li>
 <li>A local home directory is still required to store temporary files.</li>
 <li>Clients that require advanced filesystem-like features such as <code>sshfs</code> are not supported.</li>
 <li><code>chtime</code> not supported.</li>
+<li>Removing a file is not conditional. S3 reports success when removing an object that no longer exists, so concurrent removals of the same file all succeed and each one subtracts it from the usage counters, which stay below the actual usage until the quota is recalculated.</li>
 <li>Folders that name the same bucket on the same endpoint are treated as one bucket, whatever their credentials: renames and copies between them run inside it. On services where one bucket name can point to different buckets depending on the access key or tenant, give each bucket a name that is unique on the endpoint.</li>
+<li>Object keys are compared as written. Do not map folders onto overlapping buckets or key prefixes, and keep copy targets outside their source, see <a href="../config-file/#copy-and-move-onto-the-same-entry">Copy and move onto the same entry</a>. An S3-compatible service that resolves different spellings of a key to one object, for example by storing keys on a file system that ignores letter case, lets another spelling reach a restricted directory with the settings of the path as written, see <a href="../config-file/#names-that-reach-the-same-entry">Names that reach the same entry</a>.</li>
 </ul>
 
 
@@ -2124,10 +2128,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

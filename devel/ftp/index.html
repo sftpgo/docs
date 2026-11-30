@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1293,6 +1293,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FTP
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -1309,6 +1327,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#passive-port-multiplexing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passive port multiplexing
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1952,6 +2000,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#passive-port-multiplexing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Passive port multiplexing
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -2031,8 +2098,22 @@
 <li><a href="https://tools.ietf.org/html/rfc3659#page-23" target="_blank">MLSD</a> - Directory listing for machine processing</li>
 <li><a href="https://tools.ietf.org/html/draft-bryan-ftpext-hash-02" target="_blank">HASH</a> - Hashing of files</li>
 <li><a href="https://tools.ietf.org/html/draft-peterson-streamlined-ftp-command-extensions-10#section-4" target="_blank">AVLB</a> - Available space</li>
-<li><a href="htps://help.globalscape.com/help/archive/eft6-4/mergedprojects/eft/allowingmultiparttransferscomb_command.htm" target="_blank">COMB</a> - Combine files</li>
 </ul>
+<h2 id="passive-port-multiplexing">Passive port multiplexing</h2>
+<p>By default each passive transfer listens on its own port of the range, so the range must include a port for every passive transfer running at the same time. With <code>passive_port_multiplexing</code> set to <code>true</code>, a few ports are enough: the ports of <code>passive_port_range</code> are shared among clients, and each data connection is routed to its client by source IP address. Enable it when you cannot expose a range that large, otherwise keep the dedicated ports.</p>
+<p><strong>How many ports to expose.</strong> A port is busy only from a PASV/EPSV until the data connection that follows it is established, not for the whole transfer. While it is busy, other clients with the same IP address cannot use it, clients with different IP addresses can. The range must therefore include a port for each PASV/EPSV sent at the same time by clients that share an IP address, such as parallel transfers or clients behind the same NAT. When every port is busy for an IP address, the PASV/EPSV command fails.</p>
+<p>Example with five exposed ports:</p>
+<pre><code class="language-shell">SFTPGO_FTPD__BINDINGS__0__PORT=2121
+SFTPGO_FTPD__PASSIVE_PORT_RANGE__START=50000
+SFTPGO_FTPD__PASSIVE_PORT_RANGE__END=50004
+SFTPGO_FTPD__PASSIVE_PORT_MULTIPLEXING=true
+</code></pre>
+<ul>
+<li>It requires a <code>passive_port_range</code>, a single FTP binding and <code>passive_connections_security</code> set to <code>0</code>. The FTP service does not start otherwise.</li>
+<li>The ports of the range keep listening while the FTP service runs: set the range to the ports exposed for passive connections only.</li>
+<li>The <a href="../config-file/#proxy_protocol-modes">PROXY protocol</a> is supported for the data connections too.</li>
+</ul>
+<p><strong>Security.</strong> Clients that share an IP address, for example behind the same NAT, can receive each other's data connections: a client that connects first to the port reserved for another client with the same IP address gets its data connection, so it can read the files the other client downloads, or send the content of the files it uploads. This is a known FTP issue that also affects dedicated passive ports, but a small range makes the port easy to guess. Encrypting the data connections does not prevent it, so enable multiplexing only if your clients do not share IP addresses.</p>
 
 
 
@@ -2108,10 +2189,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

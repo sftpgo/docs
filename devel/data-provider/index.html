@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -519,6 +519,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#backups-and-restores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backups and restores
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#upgrading" class="md-nav__link">
@@ -2018,6 +2029,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#backups-and-restores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backups and restores
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#upgrading" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2117,6 +2139,11 @@
 </code></pre>
 <p>You can disable automatic data provider checks/updates at startup by setting the <code>update_mode</code> configuration key to <code>1</code>.</p>
 <p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Please note that some data providers (e.g. MySQL and CockroachDB) do not support schema changes within a transaction, this means that you may end up with an inconsistent schema if migrations are forcibly aborted. CockroachDB doesn't support database-level locks, so make sure you don't execute migrations concurrently.</p>
+<h2 id="backups-and-restores">Backups and restores</h2>
+<p>A backup, or dump, is a provider-independent JSON document with the objects of the requested scopes. It is produced by the <code>dumpdata</code> REST API, by the "Maintenance" section of the WebAdmin, by the periodic backup and by the backup <a href="../eventmanager/">event action</a>, and restored by the <code>loaddata</code> REST API, by the WebAdmin and by the <code>--loaddata-from</code> flag of <code>serve</code> and <code>initprovider</code>.</p>
+<p>A backup is built in memory before it is written: plan about ten times the size of the backup it produces, for example around 800 MB for the 70 MB backup of 20,000 users with three virtual folders each and their 60,000 folders. To lower the memory a single backup needs on a large configuration, back up the object types separately with the <code>scopes</code> parameter of <code>dumpdata</code>, comma separated: <code>users</code>, <code>folders</code>, <code>groups</code>, <code>admins</code>, <code>api_keys</code>, <code>shares</code>, <code>actions</code>, <code>rules</code>, <code>roles</code>, <code>ip_lists</code>, <code>configs</code>.</p>
+<p>A restore accepts a backup of up to 20 MB and decodes it in memory: plan up to about 700 MB for a backup close to that size.</p>
+<p>A backup carries up to 60,000 IP list entries, counted across the lists together. Past that the backup fails with an explicit error, so it either carries every entry or does not complete: request the other scopes to back up the rest of the configuration.</p>
 <h2 id="upgrading">Upgrading</h2>
 <p>SFTPGo supports upgrading from the previous release branch to the current one.
 Some examples for supported upgrade paths are:</p>
@@ -2214,10 +2241,10 @@ Some examples for supported upgrade paths are:</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

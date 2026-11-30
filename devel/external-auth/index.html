@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1704,6 +1704,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#keyboard-interactive-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keyboard interactive authentication
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#trust-model" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2007,6 +2018,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
+  <a href="#keyboard-interactive-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keyboard interactive authentication
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#trust-model" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2092,7 +2114,7 @@
 <li><code>SFTPGO_AUTHD_PROTOCOL</code>, possible values are <code>SSH</code>, <code>FTP</code>, <code>DAV</code>, <code>HTTP</code></li>
 <li><code>SFTPGO_AUTHD_PASSWORD</code>, not empty for password authentication</li>
 <li><code>SFTPGO_AUTHD_PUBLIC_KEY</code>, not empty for public key authentication</li>
-<li><code>SFTPGO_AUTHD_KEYBOARD_INTERACTIVE</code>, not empty for keyboard interactive authentication</li>
+<li><code>SFTPGO_AUTHD_KEYBOARD_INTERACTIVE</code>, set to <code>1</code> for keyboard interactive authentication. This request carries no credential, see <a href="#keyboard-interactive-authentication">keyboard interactive authentication</a></li>
 <li><code>SFTPGO_AUTHD_TLS_CERT</code>, TLS client certificate PEM encoded. Not empty for TLS certificate authentication</li>
 </ul>
 <p>Global environment variables are cleared, for security reasons, when the script is called. You can set additional environment variables in the "command" configuration section.
@@ -2100,7 +2122,7 @@ The program can inspect the SFTPGo user, if it exists, using the <code>SFTPGO_AU
 The program must write, on its standard output:</p>
 <ul>
 <li>a valid SFTPGo user serialized as JSON if the authentication succeeds. The user will be added/updated within the defined data provider</li>
-<li>an empty string, or no response at all, if authentication succeeds and the existing SFTPGo user does not need to be updated. This means that the credentials already stored in SFTPGo must match those used for the current authentication.</li>
+<li>an empty string, or no response at all, if authentication succeeds and the existing SFTPGo user does not need to be updated. For a password login SFTPGo stores the password the hook has just accepted; for a public key login the key must already be stored for the user.</li>
 <li>a user with an empty username if the authentication fails</li>
 </ul>
 <p>If the hook is an HTTP URL then it will be invoked as HTTP POST. The request body will contain a JSON serialized struct with the following fields:</p>
@@ -2111,13 +2133,13 @@ The program must write, on its standard output:</p>
 <li><code>protocol</code>, possible values are <code>SSH</code>, <code>FTP</code>, <code>DAV</code>, <code>HTTP</code></li>
 <li><code>password</code>, not empty for password authentication</li>
 <li><code>public_key</code>, not empty for public key authentication</li>
-<li><code>keyboard_interactive</code>, not empty for keyboard interactive authentication</li>
+<li><code>keyboard_interactive</code>, set to <code>1</code> for keyboard interactive authentication. This request carries no credential, see <a href="#keyboard-interactive-authentication">keyboard interactive authentication</a></li>
 <li><code>tls_cert</code>, TLS client certificate PEM encoded. Not empty for TLS certificate authentication</li>
 </ul>
 <p>If authentication succeeds the HTTP response code must be 200 and the response body can be:</p>
 <ul>
 <li>a valid SFTPGo user serialized as JSON. The user will be added/updated within the defined data provider</li>
-<li>empty, the existing SFTPGo user does not need to be updated. Please note that in versions 2.0.x and earlier an empty response was interpreted as an authentication error</li>
+<li>empty, the existing SFTPGo user does not need to be updated, as for an empty program response.</li>
 </ul>
 <p>If the authentication fails the HTTP response code must be != 200 or the returned SFTPGo user must have an empty username.</p>
 <p>If the hook returns a user who is only allowed to authenticate using public key + password (multi step authentication), your hook will be invoked for each authentication step, so it must validate the public key and password separately. SFTPGo will take care that the client uses the allowed sequence.</p>
@@ -2133,6 +2155,7 @@ You can also restrict the authentication scope for the hook using the <code>exte
 <li><code>8</code> means TLS certificate only</li>
 </ul>
 <p>You can combine the scopes. For example, 3 means password and public key, 5 means password and keyboard interactive, and so on.</p>
+<p>With the default scope the hook receives every authentication method listed above and must answer each of them. A method outside the scope is verified by SFTPGo against the credentials stored for the user, without calling the hook: for example the last password the hook accepted, or the public keys of the user, including those the user adds from the WebClient.</p>
 <p>Let's see a very basic example. Our sample authentication program will only accept user <code>test_user</code> with any password or public key.</p>
 <pre><code class="language-shell">#!/bin/sh
 
@@ -2148,6 +2171,10 @@ fi
 <p>An example authentication program allowing to authenticate against an LDAP server can be found inside the source tree <a href="https://github.com/drakkan/sftpgo/tree/main/examples/ldapauth" target="_blank">ldapauth</a> directory.</p>
 <p>An example server, to use as HTTP authentication hook, allowing to authenticate against an LDAP server can be found inside the source tree <a href="https://github.com/drakkan/sftpgo/tree/main/examples/ldapauthserver" target="_blank">ldapauthserver</a> directory.</p>
 <p>If you have an external authentication hook that could be useful to others too, please let us know and/or please send a pull request.</p>
+<h2 id="keyboard-interactive-authentication">Keyboard interactive authentication</h2>
+<p>A keyboard interactive request carries the username only: the hook decides whether the account can use this method. A refused username receives no challenge, and the client can move on to password authentication.</p>
+<p>SFTPGo verifies the challenges itself, not through this hook: the builtin flow checks the password against the one stored in SFTPGo, which is the last password the hook accepted, and then the one-time code if enabled. To verify the password against a directory on every login, use a <a href="../keyboard-interactive/">keyboard interactive hook</a>; it can also ask for the one-time code or leave its check to SFTPGo. When keyboard interactive authentication is not needed, set <a href="../config-file/#sshsftp-server"><code>keyboard_interactive_authentication</code></a> to <code>false</code>: clients then use password authentication and the hook receives the password. Over SSH the <a href="../tutorials/two-factor-authentication/">second factor</a> is asked only within keyboard interactive authentication, so this setting suits installations that do not use it for SSH.</p>
+<p>The hook is invoked for every username, including the ones that do not exist inside SFTPGo, and SFTPGo uses the username of the account it returns. To handle every unknown username in the same way, return the same disabled placeholder account, with <code>status</code> set to <code>0</code>, for all of them: a single account is created the first time and updated on the following logins, the same <a href="../keyboard-interactive/#challenges-for-unknown-usernames">challenges</a> are sent as for an existing account, and every login of the placeholder is denied.</p>
 <h2 id="trust-model">Trust model</h2>
 <p>Hooks and plugins are trusted components: they run with the privileges of the SFTPGo service and they are the authority on what SFTPGo asks them. The response is applied as it is given: the account it names, and the settings it carries, are what gets stored and what the session runs as.</p>
 <p>What a response causes therefore belongs to the integration that produced it. Answering for an account grants access to that account, exactly as an entry in the data provider does. Validate the credentials received before answering, and answer consistently when SFTPGo asks more than once for the same login, as it does when a login is verified in more than one step.</p>
@@ -2226,10 +2253,10 @@ fi
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

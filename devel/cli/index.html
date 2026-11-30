@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2180,6 +2180,7 @@ Use "sftpgo [command] --help" for more information about a command.
 <li><code>--grace-time</code>, integer. Graceful shutdown is an option to initiate a shutdown without abrupt cancellation of the currently ongoing client-initiated transfer sessions. This grace time defines the number of seconds allowed for existing transfers to get completed before shutting down. 0 means disabled. The default value is <code>0</code> or the value of <code>SFTPGO_GRACE_TIME</code> environment variable. A graceful shutdown is triggered by an interrupt signal or by a service <code>stop</code> request on Windows, if a grace time is configured.</li>
 <li><code>--loaddata-from</code> string. Load users and folders from this file. The file must be specified as absolute path and it must contain a backup obtained using the <code>dumpdata</code> REST API or compatible content. The default value is empty or the value of <code>SFTPGO_LOADDATA_FROM</code> environment variable. Objects that already exist are left unchanged unless <code>--loaddata-mode</code> is set to <code>0</code>.</li>
 <li><code>--loaddata-clean</code> boolean. Determine if the loaddata-from file should be removed after a successful load. Default <code>false</code> or the value of <code>SFTPGO_LOADDATA_CLEAN</code> environment variable (1 or <code>true</code>, 0 or <code>false</code>).</li>
+<li><code>--loaddata-fail-on-error</code> boolean. Exit with an error if the <code>--loaddata-from</code> file cannot be loaded, a missing file included. Without it, the server logs the error and starts with the objects restored before the failure: a restore stops at the first invalid object. Recommended with the memory data provider, where this file is the only source of data. Combined with <code>--loaddata-clean</code>, the file must be provided again before every start. Default <code>false</code> or the value of <code>SFTPGO_LOADDATA_FAIL_ON_ERROR</code> environment variable (1 or <code>true</code>, 0 or <code>false</code>).</li>
 <li><code>--loaddata-mode</code>, integer. Restore mode for data to load. 0 means new users are added, existing users are updated. 1 means new users are added, existing users are not modified. Default 1 or the value of <code>SFTPGO_LOADDATA_MODE</code> environment variable.</li>
 <li><code>--loaddata-scan</code>, integer. Quota scan mode after data load. 0 means no quota scan. 1 means quota scan. 2 means scan quota if the user has quota restrictions. Default 0 or the value of <code>SFTPGO_LOADDATA_QUOTA_SCAN</code> environment variable.</li>
 <li><code>--log-compress</code> boolean. Determine if the rotated log files should be compressed using gzip. Default <code>false</code> or the value of <code>SFTPGO_LOG_COMPRESS</code> environment variable (1 or <code>true</code>, 0 or <code>false</code>). It is unused if <code>log-file-path</code> is empty.</li>
@@ -2395,7 +2396,7 @@ Flags:
 
 Use "sftpgo service [command] --help" for more information about a command.
 </code></pre>
-<p>The <code>install</code> subcommand accepts the same flags that are valid for <code>serve</code>.</p>
+<p>The <code>install</code> subcommand accepts the configuration, logging and grace time flags of <code>serve</code>. The service reads the <code>--loaddata-*</code> settings at every start from the matching <code>SFTPGO_LOADDATA_*</code> environment variables, set as system variables or in the <a href="../env-vars/#variable-sources"><code>env.d</code> directory</a>.</p>
 <p>After installing as a Windows Service, please remember to allow network access to the SFTPGo executable using something like this:</p>
 <pre><code class="language-powershell">PS&gt; netsh advfirewall firewall add rule name="SFTPGo Service" dir=in action=allow program="C:\Program Files\SFTPGo\sftpgo.exe"
 </code></pre>
@@ -2478,10 +2479,10 @@ Use "sftpgo service [command] --help" for more information about a command.
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

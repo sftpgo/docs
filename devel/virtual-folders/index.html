@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -28,10 +28,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -2069,12 +2069,14 @@ For private folders, the quota is updated only for the matching user not for the
 </ul>
 <p>If you upload a file to <code>folder2</code> its quota will be updated but the quota of <code>folder1</code> will not. We allow this for more flexibility, but if you want to enforce disk quotas using SFTPGo, avoid folders with nested paths.</p>
 <p>The same applies when a folder's mapped path is inside the home directory of a user who mounts it. The folder's contents are then reachable both at the mount point and at the matching path under the home, and each path is governed by the permissions and file pattern filters defined for it. Operations on the home path act on the folder's storage, since inside the home they are ordinary filesystem operations. Keep mapped paths outside the home directories to enforce disk quotas and to keep one set of rules per folder.</p>
+<p>A folder is reached only through its exact mount path. Another spelling, such as <code>/DATA</code> for a folder mounted on <code>/data</code>, is a path of the user's root filesystem: it does not reach the folder and has the root's settings. On local storage on Windows and macOS, <code>/DATA</code> names the directory of the root that lies beneath the mount point; when settings are defined for the mount path or for a path below it, such a spelling is refused, see <a href="../config-file/#names-that-reach-the-same-entry">Names that reach the same entry</a>. When a configuration needs overlapping mapped paths, keep the permissions, file pattern filters and quotas of every route to the same data consistent, and keep copy and move targets outside their source, see <a href="../config-file/#copy-and-move-onto-the-same-entry">Copy and move onto the same entry</a>.</p>
 <p>It is allowed to mount a virtual folder in the user's root path (<code>/</code>). This might be useful if you want to share the same virtual folder between different users. In this case the user's root filesystem is hidden from the virtual folder.</p>
 <h2 id="sub-path-mounts">Sub-path mounts</h2>
 <p>A folder mapping can re-root the mount onto a sub-path of the folder: the mount at <code>virtual_path</code> serves the folder starting from the configured <code>subpath</code>, which stays invisible in the paths the user sees. For example, a folder mapped at <code>/files</code> with subpath <code>/tenants/alice</code> presents the content of <code>tenants/alice</code> directly at <code>/files</code>.</p>
-<p>The sub-path applies to the folder's backend path: the key prefix for S3, Google Cloud Storage and Azure Blob folders, the prefix for SFTP folders, and the filesystem path for local and encrypted folders. Access through a sub-path mount of an HTTP/S folder fails.</p>
+<p>The sub-path applies to the folder's backend path: the key prefix for S3, Google Cloud Storage and Azure Blob folders, the prefix for SFTP folders, and the filesystem path for local and encrypted folders. Access through a sub-path mount of an HTTP/S folder fails. On local and encrypted folders the sub-path is resolved inside the folder: a symbolic link on it is followed while it stays inside the folder, and a sub-path leading outside the folder reports an error on every operation of that mount. On <a href="../sftpfs/#path-confinement">SFTP</a> folders with a prefix other than <code>/</code> it is resolved from that prefix and must be made of directories.</p>
+<p>What a sub-path serves is the directory found at that path inside the folder when the mount is accessed: an account that can write the folder above it decides that content by renaming or moving directories. Give write access to the folder root, or to the directories above a sub-path, only to accounts trusted with everything the sub-paths expose.</p>
 <p>The value is a canonical POSIX path with a leading slash, for example <code>/dataset1/2026</code>, at most 191 characters. The same folder can be mapped multiple times with distinct subpaths, at freely chosen virtual paths: for example <code>/current</code> can serve the folder's <code>/2026</code> sub-path while <code>/archive</code> serves <code>/2025</code>. Quota remains a property of the whole folder: every mapping of the same folder must use the same quota limits and usage is tracked once across all its mounts.</p>
-<p>On group mappings the subpath supports the <code>%username%</code> and <code>%role%</code> placeholders, resolved per user when the group settings are applied: a single group mapping with subpath <code>/tenants/%username%</code> gives each member their own sub-tree of a shared folder, at the same virtual path for every user. A mapping whose placeholder has no value for a user is skipped for that user.</p>
+<p>On group mappings the subpath supports the <code>%username%</code> and <code>%role%</code> placeholders, resolved per user when the group settings are applied: a single group mapping with subpath <code>/tenants/%username%</code> gives each member their own sub-tree of a shared folder, at the same virtual path for every user. A mapping whose placeholder has no value for a user, or whose value would bring a <code>~</code> into the subpath, is skipped for that user.</p>
 <p>Using the REST API you can:</p>
 <ul>
 <li>monitor folders quota usage</li>
@@ -2158,10 +2160,10 @@ For private folders, the quota is updated only for the matching user not for the
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   
