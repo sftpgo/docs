@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -40,14 +40,14 @@
 
     
     <meta name="keywords" content="SFTPGo, SFTP server, FTP server, SCP, WebDAV, S3, Google Cloud Storage, Azure Blob, Managed File Transfer, MFT, 2FA, Data At Rest Encryption, file sharing, secure file transfer, SaaS, on-premise, REST API, Kubernetes, Helm chart, OIDC, LDAP">
-  <meta name="description" content="Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 13 additional formats for migration. Configurable strength policies.">
+  <meta name="description" content="Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 15 additional formats for migration. Configurable strength policies.">
   <meta property="og:title" content="Password Hashing - SFTPGo docs">
   <meta property="og:url" content="https://docs.sftpgo.com/enterprise/password/">
-  <meta property="og:description" content="Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 13 additional formats for migration. Configurable strength policies.">
+  <meta property="og:description" content="Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 15 additional formats for migration. Configurable strength policies.">
   <meta property="og:image" content="https://sftpgo.com/assets/img/og-image.png">
   <meta property="og:type" content="article">
   <meta name="twitter:title" content="Password Hashing - SFTPGo docs">
-  <meta name="twitter:description" content="Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 13 additional formats for migration. Configurable strength policies.">
+  <meta name="twitter:description" content="Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 15 additional formats for migration. Configurable strength policies.">
   <meta name="twitter:image" content="https://sftpgo.com/assets/img/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
 
@@ -92,12 +92,12 @@
       {
         "@type": "TechArticle",
         "headline": "Password Hashing",
-        "description": "Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 13 additional formats for migration. Configurable strength policies.",
+        "description": "Password hashing and validation in SFTPGo. Supports bcrypt, argon2id, and 15 additional formats for migration. Configurable strength policies.",
         "image": "https://sftpgo.com/assets/img/og-image.png",
         "url": "https://docs.sftpgo.com/enterprise/password/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-09-08T09:20:06Z",
+        "dateModified": "2026-11-21T16:56:43Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -2560,6 +2560,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/ldap-auth/" class="md-nav__link">
         
   
@@ -3788,7 +3816,7 @@
 </ul>
 <p>When users log in, if their password is stored with a different algorithm than the preferred one, SFTPGo automatically re-hashes it with the preferred algorithm. This upgrade happens transparently; the user does not need to change their password. The same transparent upgrade applies to administrator and share passwords at their next successful verification. API keys keep the format they were generated with: generate a new key to adopt the preferred algorithm.</p>
 <h2 id="supported-formats">Supported formats</h2>
-<p>In addition to the preferred algorithm, SFTPGo can verify passwords stored in many other formats. This allows migrating users from other systems (such as OpenSSH, OpenLDAP, Apache, or other SFTP/FTP servers) by importing their existing password hashes directly into SFTPGo. Users can log in immediately with their current passwords, and at first login SFTPGo will automatically re-hash each password using the preferred algorithm.</p>
+<p>In addition to the preferred algorithm, SFTPGo can verify passwords stored in many other formats. This allows migrating users from other systems (such as Linux <code>/etc/shadow</code>, Apache <code>htpasswd</code> files, LDAP directories, or other SFTP/FTP servers) by importing their existing password hashes directly into SFTPGo. Users can log in immediately with their current passwords, and at first login SFTPGo will automatically re-hash each password using the preferred algorithm.</p>
 <table>
 <thead>
 <tr>
@@ -3799,7 +3827,7 @@
 <tbody>
 <tr>
 <td>bcrypt</td>
-<td><code>$2a$</code></td>
+<td><code>$2a$</code>, <code>$2b$</code>, <code>$2y$</code></td>
 </tr>
 <tr>
 <td>argon2id</td>
@@ -3846,6 +3874,10 @@
 <td><code>{MD5}</code></td>
 </tr>
 <tr>
+<td>SHA1 digest</td>
+<td><code>{SHA1}</code></td>
+</tr>
+<tr>
 <td>SHA256 digest</td>
 <td><code>{SHA256}</code></td>
 </tr>
@@ -3854,13 +3886,19 @@
 <td><code>{SHA512}</code></td>
 </tr>
 <tr>
+<td>Salted SHA1 digest</td>
+<td><code>{{SHA1}}</code></td>
+</tr>
+<tr>
 <td>Salted SHA256 digest</td>
 <td><code>{{SHA256}}</code></td>
 </tr>
 </tbody>
 </table>
-<p>The salted SHA256 digest carries its own salt: the prefix is followed by the base16 encoded salt concatenated with the SHA256 digest of the salt and the password. SFTPGo derives the salt length from the digest size, so salts of any length are supported. Some third-party SFTP/FTP servers store passwords in this format.</p>
-<p>If you set a password with one of these prefixes, it will not be re-hashed — SFTPGo will store it as-is and verify it using the corresponding algorithm.</p>
+<p>The salted digests carry their own salt: the prefix is followed by the base16 encoded salt concatenated with the digest of the salt and the password. SFTPGo derives the salt length from the digest size, so salts of any length are supported. Some third-party SFTP/FTP servers store passwords in this format.</p>
+<p>LDAP directories store the hash after a scheme name in braces. For the <code>{CRYPT}</code> scheme, import the value that follows the scheme name: it is one of the crypt formats in the table. A 389 Directory Server <code>{PBKDF2_SHA256}</code> hash is the base64 encoding of the iteration count (4 bytes, big-endian), the 64-byte salt and the derived key: import it as <code>$pbkdf2-b64salt-sha256$&lt;iterations&gt;$&lt;base64 salt&gt;$&lt;base64 key&gt;</code>.</p>
+<p>An administrator with the <code>*</code> permission can set a password with one of these prefixes: it is not re-hashed, SFTPGo stores it as-is and verifies it using the corresponding algorithm. For other administrators, <a href="../roles/">role</a> administrators included, the save fails with a validation error: a tenant administrator who needs to import hashes from another system asks an administrator with the <code>*</code> permission. Backups and the initial data are restored as they are. A password a user chooses, when changing or resetting it or for a share, and the password an administrator chooses for itself are always hashed, even if they start with one of these prefixes.</p>
+<p>A plain-text password cannot be longer than 255 characters, 72 bytes with bcrypt. Imported hashes are not subject to this limit.</p>
 <h2 id="password-caching">Password caching</h2>
 <p>Verifying bcrypt, argon2id, and pbkdf2-sha256 hashes is computationally expensive. SFTPGo caches verified passwords in memory to reduce CPU usage on repeated logins. Caching is enabled by default and can be disabled via the <code>data_provider.password_caching</code> <a href="../config-file/">configuration option</a>.</p>
 <h2 id="password-validation">Password validation</h2>
@@ -3903,7 +3941,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="September 8, 2026 09:20:06 UTC">2026-09-08 09:20:06</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 21, 2026 16:56:43 UTC">2026-11-21 16:56:43</span>
   </span>
 
     
@@ -3977,10 +4015,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/oidc/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-10-20T17:51:28Z",
+        "dateModified": "2026-11-23T10:18:05Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -2529,6 +2529,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#account-binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Account binding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#several-identity-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several Identity Providers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#role-mapping" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2831,6 +2853,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3980,6 +4030,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#account-binding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Account binding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#several-identity-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Several Identity Providers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#role-mapping" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4353,8 +4425,9 @@
 <li>The user authenticates with the IdP.</li>
 <li>The IdP redirects back to SFTPGo with an authorization code.</li>
 <li>SFTPGo exchanges the code for tokens, validates the ID token (signature, nonce, expiration), and extracts the configured claims.</li>
+<li>With <a href="#account-binding">account binding</a>, SFTPGo selects the account bound to the identity, or checks the account named by the mapped username.</li>
 <li>If an <a href="../eventmanager/">Event Manager</a> rule with an IdP login trigger is configured, it executes (e.g., to create or update the account automatically).</li>
-<li>SFTPGo looks up the user or admin by the mapped username and establishes a session.</li>
+<li>SFTPGo loads the user or admin and establishes a session.</li>
 </ol>
 <p>SFTPGo uses <a href="https://openid.net/specs/openid-connect-discovery-1_0.html" target="_blank">OpenID Connect Discovery</a> — it appends <code>/.well-known/openid-configuration</code> to the configured <code>config_url</code> to automatically discover the provider's endpoints.</p>
 <h2 id="configuration">Configuration</h2>
@@ -4392,6 +4465,10 @@
 <tr>
 <td>Username claim</td>
 <td><code>username_field</code></td>
+</tr>
+<tr>
+<td>Identity claim</td>
+<td><code>identity_field</code></td>
 </tr>
 <tr>
 <td>Role claim</td>
@@ -4437,6 +4514,14 @@
 <td>Verified email</td>
 <td><code>require_verified_email</code></td>
 </tr>
+<tr>
+<td>SCIM deprovisioning</td>
+<td><code>scim.enabled</code></td>
+</tr>
+<tr>
+<td>SCIM username</td>
+<td><code>scim.username_attribute</code></td>
+</tr>
 </tbody>
 </table>
 <p>Claim fields take the claim name as it appears in the token, for example <code>preferred_username</code>. Comma-separated fields — scopes, role values, custom claims — take bare values, for example <code>admin</code>.</p>
@@ -4474,13 +4559,43 @@
 </table>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Register <code>&lt;redirect_base_url&gt;/web/oidc/redirect</code> with your Identity Provider as an allowed redirect URI. The path includes <code>web_root</code> when the WebAdmin and WebClient are served from a sub-path.</p>
 <h3 id="choosing-the-username-claim">Choosing the username claim</h3>
-<p>The <code>username_field</code> claim is the identity key: SFTPGo grants access to the account matching its value. Choose a claim your Identity Provider guarantees to be <strong>unique and stable</strong> for each identity:</p>
+<p><code>username_field</code> names the SFTPGo account. Without <a href="#account-binding">account binding</a> it is also the identity key: SFTPGo grants access to the account matching its value, so choose a claim your Identity Provider guarantees to be <strong>unique and stable</strong> for each identity:</p>
 <ul>
 <li><code>sub</code> is the claim the OpenID Connect specification itself guarantees to be unique within the issuer and never reassigned. Using it means provisioning SFTPGo accounts named after the provider-assigned identifier.</li>
 <li><code>preferred_username</code> works well when the provider enforces its uniqueness: Keycloak maps it to the realm username, Microsoft Entra ID to the User Principal Name. The specification leaves its uniqueness to the provider, so verify your provider's policy.</li>
 <li><code>email</code> works well when the provider guarantees it is unique. Enable <a href="#verified-email"><code>require_verified_email</code></a> to accept it only when the provider asserts the address is verified.</li>
 </ul>
-<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> A claim value shared by two identities, or reassigned to a new person (e.g., a recycled email address or User Principal Name), grants access to the SFTPGo account mapped to that value. Choose a claim users are unable to set for themselves.</p>
+<p>With account binding, the identity claim decides which account a login reaches and <code>username_field</code> only names the account at its first login: a readable claim such as <code>email</code> or <code>preferred_username</code> serves as username even when the provider reassigns its values over time.</p>
+<p>The account name becomes part of storage paths, so it accepts the characters valid in a path component. When the provider's username claim carries others, such as the <code>|</code> of Auth0 identifiers or <code>DOMAIN\user</code>, use a claim such as <code>email</code> as <code>username_field</code> and the provider identifier as <code>identity_field</code>.</p>
+<p>With an email address or a User Principal Name as username, set <a href="../config-file/#data-provider"><code>naming_rules</code></a> to <code>7</code>: identity providers compare these values without regard to case, and <code>7</code> lowercases the names, so that <code>User@example.com</code> and <code>user@example.com</code> reach the same account.</p>
+<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Without account binding, a claim value shared by two identities, or reassigned to a new person (e.g., a recycled email address or User Principal Name), grants access to the SFTPGo account mapped to that value. Choose a claim users are unable to set for themselves, or enable account binding.</p>
+<h3 id="account-binding">Account binding</h3>
+<p><code>identity_field</code> names a claim carrying an immutable identifier of the person, such as <code>sub</code>. When it is set, each account is bound to the value of that claim, and the claim decides which account a login reaches:</p>
+<ul>
+<li>The first login binds the account named by <code>username_field</code>, including an account the <a href="#account-provisioning">Event Manager or the pre-login hook</a> creates at that login.</li>
+<li>Later logins reach the bound account whatever <code>username_field</code> carries: after a rename in the Identity Provider the person keeps the account, with its name, files and settings.</li>
+<li>A login whose username maps to an account bound to another identity is refused before the Event Manager rule or the pre-login hook runs: a reassigned username or email address does not reach the account of the previous holder.</li>
+</ul>
+<p>Users and admins are bound separately, so one identity can own a user and an admin. A login whose token lacks the identity claim, or carries a value other than a string or an integer, is refused.</p>
+<p><strong>Choosing the claim.</strong> Use an identifier the provider never changes or reassigns. <code>sub</code> is the standard choice: the specification guarantees it within the issuer. Microsoft Entra ID issues a different <code>sub</code> for each application: use <code>oid</code>, the object ID, which stays the same across applications and is the value <a href="../scim/">SCIM</a> can send. A username or an email address changes over time, and the binding refuses the person after each change. The same claim can serve as both <code>identity_field</code> and <code>username_field</code>: the account is then named after the identifier.</p>
+<p><strong>Accounts without identity.</strong> An account that has no identity yet, because it existed when <code>identity_field</code> was set, was created before the person's first login or was unlinked, is reached by its name at the next login, which binds it. A disabled or expired account without identity is refused instead of bound: enable it or delete it. <a href="../scim/">SCIM</a> acts on bound accounts only.</p>
+<p><strong>Unlink.</strong> The identity is shown on the user and admin pages. <strong>Unlink identity</strong>, in the users and admins lists or through the <a href="../rest-api/">REST API</a>, clears it, and the next login binds the account again. With <a href="../config-file/#http-server"><code>token_validation</code></a> set to <code>2</code> the web sessions of the account end at the next request; otherwise its OpenID Connect sessions end at their next renewal with the Identity Provider. Unlink an account:</p>
+<ul>
+<li>when the Identity Provider issues new identifiers, for example users recreated, or an Entra application recreated while using <code>sub</code>;</li>
+<li>after changing <code>identity_field</code> or the Identity Provider: every bound account is refused until it is unlinked;</li>
+<li>to give the account to another person.</li>
+</ul>
+<p>Refused logins are logged with the account name, the stored identity and the received one.</p>
+<p><strong>Pre-login hook.</strong> The hook receives the name of the bound account, and the identity claim among the <a href="#custom-fields">custom fields</a> when the claim is listed in <code>custom_fields</code>. A hook that returns an account with a different name gets that account bound after the same check: when that account is bound to another identity the login is refused, after the hook has written it, so a hook that maps names checks the identity itself.</p>
+<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> The binding protects an account while it exists. Deleting an account leaves its files on the storage, and a new account with the same name reaches them when its home directory is derived from the name. Derive the paths from the identity claim, for example <code>{{.IDPFields.sub}}</code> with <code>sub</code> in <code>custom_fields</code>, or delete the files together with the account.</p>
+<h3 id="several-identity-providers">Several Identity Providers</h3>
+<p>Each HTTP binding authenticates against one OpenID Connect provider. To let people sign in through several Identity Providers, configure an identity broker as that provider, for example Keycloak identity brokering, Auth0 connections, or the external Identity Providers of Okta or Microsoft Entra ID. With account binding, set <code>identity_field</code> to the identifier the broker assigns, usually <code>sub</code>:</p>
+<ul>
+<li>a broker that links the upstream identities of a person to one user issues one identifier, and the person reaches the same account through any of the providers;</li>
+<li>a broker that issues one identifier per upstream identity gives the person one account per provider.</li>
+</ul>
+<p>Configure the broker to link identities on verified attributes: a link on an unverified email address lets one person reach the account of another. <a href="../scim/">SCIM</a> revocations reach SFTPGo when the broker sends them.</p>
+<p>Bindings defined in the <a href="../config-file/#oidc">configuration file</a> can also use one provider each, for example one for the WebClient and another for the WebAdmin. When two providers reach the same accounts, each account stays bound to the provider of its first login, and the providers must issue distinct identifiers.</p>
 <h3 id="role-mapping">Role mapping</h3>
 <p>The WebAdmin and the WebClient have separate login pages, each with its own OpenID link, so the page the identity signs in from decides whether an admin or a user session is requested. The role of the identity must authorize that request. There are two approaches:</p>
 <p><strong>Explicit role mapping</strong> — The IdP includes a role claim in the ID token:</p>
@@ -4511,6 +4626,7 @@
 </tbody>
 </table>
 <p>An identity whose role claim matches <code>role_values</code> can sign in from the WebAdmin login page, one matching <code>user_role_values</code> from the WebClient login page; a request the role does not authorize is refused. The mapped username must then exist as an administrator or as a user respectively. The role claim decides administrative access, so choose one the Identity Provider administrator assigns, such as a realm role or a group membership, and not one the identity can edit in its own profile.</p>
+<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> The claims are read at login. When the token issued by the Identity Provider expires, SFTPGo renews it and checks the SFTPGo account again, but the OpenID Connect specification does not require the provider to repeat the claims in the renewed token, so a change made at the Identity Provider, such as a different role, takes effect at the next login. To revoke access sooner, disable or change the SFTPGo account: the change is enforced when the session is renewed, or immediately with <a href="../config-file/#http-server"><code>token_validation</code></a> set to <code>2</code>. Set <a href="#optional-settings"><code>max_age</code></a> to limit how long ago the identity may have authenticated: once it is exceeded the session can no longer be renewed and a new login, which reads the claims again, is required.</p>
 <p><strong>Implicit role mapping</strong> — The role is determined by which login link the user clicks:</p>
 <table>
 <thead>
@@ -4543,6 +4659,16 @@
 <td><code>scopes</code></td>
 <td><code>openid, profile, email</code></td>
 <td>OAuth2 scopes to request. The <code>openid</code> scope is mandatory. Add custom scopes if your IdP provides additional claims.</td>
+</tr>
+<tr>
+<td><code>identity_field</code></td>
+<td>—</td>
+<td>ID token claim with an immutable identifier, e.g. <code>sub</code>, that binds each account to one identity. See <a href="#account-binding">Account binding</a>.</td>
+</tr>
+<tr>
+<td><code>scim</code></td>
+<td>—</td>
+<td>SCIM 2.0 endpoint through which the Identity Provider disables accounts. See <a href="../scim/">SCIM deprovisioning</a>.</td>
 </tr>
 <tr>
 <td><code>custom_fields</code></td>
@@ -4619,7 +4745,7 @@
 </tbody>
 </table>
 <h2 id="account-provisioning">Account provisioning</h2>
-<p>The mapped username must correspond to an existing SFTPGo user or admin. If the account does not exist at login time, authentication fails. There are two ways to automatically provision accounts:</p>
+<p>The login reaches an existing SFTPGo user or admin: the account named by the mapped username or, with <a href="#account-binding">account binding</a>, the account bound to the identity. If no account exists at login time, authentication fails. There are two ways to automatically provision accounts:</p>
 <h3 id="event-manager-recommended">Event Manager (recommended)</h3>
 <p>Create an Event Manager rule with an <strong>Identity Provider logins</strong> trigger and an <strong>Identity Provider account check</strong> action. This action uses Go templates to generate the user or admin object from the ID token claims, and can either create the account on first login or update it on every login.</p>
 <p>Custom IdP fields are available in templates as <code>{{.IDPFields.fieldname}}</code>. See the <a href="../placeholders/">Placeholders &amp; Templates</a> reference.</p>
@@ -4654,7 +4780,7 @@
 <li>A user with a password and/or public keys can connect over SSH/SFTP, FTP and WebDAV when the corresponding protocol and login method are allowed.</li>
 <li>A user with a password can also sign in to the WebClient through the password login form when the <code>password</code> login method is allowed for HTTP.</li>
 </ul>
-<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> These credentials are stored in SFTPGo and follow the SFTPGo account lifecycle, not the Identity Provider's: disabling, locking or deleting the account in the IdP does not revoke them. The user keeps working over the allowed protocols until the SFTPGo account is updated.</p>
+<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> These credentials are stored in SFTPGo and follow the SFTPGo account lifecycle, not the Identity Provider's: disabling, locking or deleting the account in the IdP does not revoke them, unless <a href="../scim/">SCIM deprovisioning</a> disables the SFTPGo account. Otherwise the user keeps working over the allowed protocols until the SFTPGo account is updated.</p>
 <h3 id="restrict-an-account-to-oidc-only">Restrict an account to OIDC only</h3>
 <p>Use the per-user (or per-group) login and protocol filters:</p>
 <ul>
@@ -4668,6 +4794,7 @@
 <h3 id="revoke-access-when-the-idp-account-is-invalidated">Revoke access when the IdP account is invalidated</h3>
 <p>SFTPGo does not poll the Identity Provider, so revoking an account that already has local credentials requires one of:</p>
 <ul>
+<li><a href="../scim/">SCIM deprovisioning</a>: the IdP disables the account when the person is unassigned, suspended or deactivated. It acts on the accounts bound to the identity, that is the accounts used at least once through the IdP.</li>
 <li>Disable (set the status to inactive) or delete the account through the <a href="../rest-api/">REST API</a>, driven by your IdP's user-lifecycle automation.</li>
 <li>Gate access at login with an <strong>Identity Provider logins</strong> Event Manager rule or a <a href="../dynamic-user-mod/">pre-login hook</a>. These run at OIDC login time, so combine them with the restrictions above when the account also allows SSH/FTP/WebDAV, otherwise direct protocol logins bypass the check.</li>
 </ul>
@@ -4699,7 +4826,7 @@ SFTPGO_HTTPD__BINDINGS__0__OIDC__ROLE_FIELD="sftpgo_role"
 </tr>
 <tr>
 <td>Invalid OpenID token</td>
-<td>The claim configured as <code>username_field</code> carries no value, or the identity authenticated longer ago than <code>max_age</code> allows.</td>
+<td>The claim configured as <code>username_field</code> or <code>identity_field</code> carries no value, or the identity authenticated longer ago than <code>max_age</code> allows.</td>
 </tr>
 <tr>
 <td>Incorrect OpenID role</td>
@@ -4707,7 +4834,7 @@ SFTPGO_HTTPD__BINDINGS__0__OIDC__ROLE_FIELD="sftpgo_role"
 </tr>
 <tr>
 <td>Failed to get user associated with OpenID token</td>
-<td>The mapped username has no SFTPGo account yet. See <a href="#account-provisioning">Account provisioning</a>.</td>
+<td>The mapped username has no SFTPGo account yet, see <a href="#account-provisioning">Account provisioning</a>. With <a href="#account-binding">account binding</a>: the account is bound to a different identity, or it has no identity and is disabled or expired.</td>
 </tr>
 <tr>
 <td>The email address is not verified</td>
@@ -4813,7 +4940,7 @@ SFTPGO_HTTPD__BINDINGS__0__OIDC__ROLE_FIELD="sftpgo_role"
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="October 20, 2026 17:51:28 UTC">2026-10-20 17:51:28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 23, 2026 10:18:05 UTC">2026-11-23 10:18:05</span>
   </span>
 
     
@@ -4887,10 +5014,10 @@ SFTPGO_HTTPD__BINDINGS__0__OIDC__ROLE_FIELD="sftpgo_role"
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

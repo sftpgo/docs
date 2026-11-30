@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/tutorials/shares/",
         "inLanguage": "en",
         "datePublished": "2025-10-09T07:54:50Z",
-        "dateModified": "2026-10-29T06:41:25Z",
+        "dateModified": "2026-11-24T09:23:21Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -1258,6 +1258,17 @@
     <span class="md-ellipsis">
       
         Restricting Recipient Email Domains
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requiring-a-legal-agreement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requiring a Legal Agreement
       
     </span>
   </a>
@@ -2804,6 +2815,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../plugins/ldap-auth/" class="md-nav__link">
         
   
@@ -4040,6 +4079,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#requiring-a-legal-agreement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requiring a Legal Agreement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#delegating-share-management" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4287,7 +4337,7 @@
 <p>Next, configure the sharing options. You can define the access level—read, write, or read/write—to control what actions recipients are allowed to perform.</p>
 <p>To enable email-based authentication, enter one or more email addresses and check the "Email authentication" option.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/webclient_config_share.png" data-desc-position="bottom" data-gallery="webclient-config-share"><img alt="WebClient add share" data-gallery="webclient-config-share" src="../../assets/img/webclient_config_share.png"></a></p>
-<p>You can also require recipients to accept a (customizable) legal agreement before accessing the share, an option available when <code>SFTPGO_HOOK__HAS_SHARE_LEGAL_AGREEMENT</code> is set to <code>1</code> (see <a href="../../env-vars/">environment variables</a>). Additionally, you can set an expiration date, limit the maximum number of accesses, and restrict access to specific IP addresses or networks.</p>
+<p>You can also require recipients to accept a (customizable) legal agreement before accessing the share, an option available when <code>SFTPGO_HOOK__HAS_SHARE_LEGAL_AGREEMENT</code> is set to <code>1</code> (see <a href="../../env-vars/">environment variables</a>). Additionally, you can set an expiration date, limit the maximum number of accesses, and restrict access to specific IP addresses or networks. An access is counted when a download or an upload starts, so a transfer that fails or is interrupted also counts.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/webclient_config_share1.png" data-desc-position="bottom" data-gallery="webclient-config-share"><img alt="WebClient add share advanced" data-gallery="webclient-config-share" src="../../assets/img/webclient_config_share1.png"></a></p>
 <p>To share content with external users, go to the "Shares" page, click the "Link" icon next to the desired share, and copy the access URL. In most cases, a single directory will be shared.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/webclient_share_link.png" data-desc-position="bottom" data-gallery="webclient-share-link"><img alt="WebClient share link" data-gallery="webclient-share-link" src="../../assets/img/webclient_share_link.png"></a></p>
@@ -4361,7 +4411,7 @@ denied:  /projects/confidential
 <p>When configured at the group level, both lists are inherited additively by group members and deduplicated with any user-level entries.</p>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> A group-level <strong>Denied share paths</strong> entry holds against a user-level <strong>Allowed share paths</strong> entry for the same path: on a tie the denied entry wins. A user-level allowed entry deeper than the denied path wins instead, as in the nested override example above, so a hard restriction must be reviewed against the allowed entries of the members.</p>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Both lists are checked against the path being shared, not against its content. With <code>/sensitive</code> denied, the user can still share <code>/</code>, and that share serves <code>/sensitive</code> too. To keep a subtree out of every share, use <strong>Allowed share paths</strong> to limit sharing to directories that do not contain it, or deny its parent directories as well.</p>
-<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Both filters match the virtual path of the share. A symbolic link placed beneath a shareable path is dereferenced, as on every other protocol, so its target is served through the share. Where these filters must hold, keep symbolic-link creation disabled — its default <a href="../../config-file/#symbolic-links-and-permissions"><code>symlink_mode</code></a> — and provision the shareable subtrees accordingly.</p>
+<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Both filters match the virtual path of the share. A symbolic link placed beneath a shareable path is dereferenced, as on every other protocol, so its target is served through the share. Where these filters must hold, provision the shareable subtrees without links leading elsewhere, see <a href="../../config-file/#symbolic-links-and-permissions">Symbolic links and permissions</a>.</p>
 <p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Tightening either filter takes effect immediately, including for shares that already exist: if a previously-shared path is no longer allowed (or is now denied), the share reads as missing until the filter is relaxed or the share is removed.</p>
 <h2 id="restricting-share-scopes">Restricting Share Scopes</h2>
 <p>Administrators can also restrict which share scopes (read, write, read/write) users are allowed to use by configuring the <strong>Denied share scopes</strong> filter.</p>
@@ -4377,6 +4427,10 @@ denied:  /projects/confidential
 <p>The lists of the user, of its primary group and of its secondary groups are combined: an address is accepted when its domain appears in any of them.</p>
 <p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> The list applies to existing shares as well, from the moment it is set: a share is served while it uses email authentication and every recipient belongs to one of the listed domains, and any other share reads as missing until it is updated or the list allows it.</p>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> The filter decides who can open the share link. A recipient can pass the downloaded files on, and the share owner can download the same files through the other protocols enabled for the account. Combine the filter with the protocols and permissions granted to the user.</p>
+<h2 id="requiring-a-legal-agreement">Requiring a Legal Agreement</h2>
+<p>The <code>shares-require-legal-agreement</code> option requires the <a href="#create-a-share-with-email-authentication">legal agreement</a> on every share of the user. Set it in the <strong>Web client/REST API</strong> options of the user or of one of its groups: the share form then selects the agreement by default. The agreement applies to shares protected by a password or by email authentication, so each share also needs one of the two.</p>
+<p>The option takes effect while share legal agreements are enabled with <code>SFTPGO_HOOK__HAS_SHARE_LEGAL_AGREEMENT</code>; otherwise it has no effect, and the WebAdmin shows a note below it.</p>
+<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> The option applies to existing shares from the moment it is set: a share without the legal agreement reads as missing until it is updated.</p>
 <h2 id="delegating-share-management">Delegating Share Management</h2>
 <p>By default, a public share is managed only by the user who created it. To let colleagues manage it, for example to extend an expiration date or revoke access while the owner is away, the owner associates the share with one or more groups. The other members of each group see the share in their list and act on it according to the permissions granted to that group:</p>
 <ul>
@@ -4550,7 +4604,7 @@ This share has been removed permanently.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="October 29, 2026 06:41:25 UTC">2026-10-29 06:41:25</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 24, 2026 09:23:21 UTC">2026-11-24 09:23:21</span>
   </span>
 
     
@@ -4624,10 +4678,10 @@ This share has been removed permanently.
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

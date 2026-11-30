@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/env-vars/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-10-29T06:41:25Z",
+        "dateModified": "2026-11-30T11:52:59Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -2648,6 +2648,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/ldap-auth/" class="md-nav__link">
         
   
@@ -3987,8 +4015,9 @@ SFTPGo also reads files inside the <code>env.d</code> directory relative to conf
 <li>Override any configuration option.</li>
 <li>Set environment variables for SFTPGo plugins.</li>
 </ul>
-<p>However, you cannot set command flags this way because these files are read after SFTPGo starts and the config dir must already be set.
-You can also set environment variables using the method provided by your operating system.</p>
+<p>Variables already present in the process environment take precedence over the <code>env.d</code> files, including those set in the systemd unit and in <code>/etc/sftpgo/sftpgo.env</code>. The <code>serve</code> flags backed by an environment variable, such as <code>SFTPGO_LOG_FILE_PATH</code>, can be set in <code>env.d</code> too; <code>SFTPGO_CONFIG_DIR</code> must be set before SFTPGo starts, since it locates the <code>env.d</code> directory.</p>
+<p>The systemd unit shipped with the deb/rpm packages sets <code>SFTPGO_LOG_FILE_PATH</code> to an empty value, so logs go to the journal. To write logs to a file, set <code>SFTPGO_LOG_FILE_PATH</code> in <code>/etc/sftpgo/sftpgo.env</code> or in a unit drop-in (<code>systemctl edit sftpgo</code>).</p>
+<p>You can also set environment variables using the method provided by your operating system.</p>
 <p><strong>Example:</strong> to enable the SFTP service on port 2222, require the proxy protocol from a load balancer, and configure an EventStore plugin, create a file such as <code>/etc/sftpgo/env.d/custom.env</code> with the following content:</p>
 <pre><code class="language-shell">SFTPGO_SFTPD__BINDINGS__0__PORT=2222
 SFTPGO_COMMON__PROXY_PROTOCOL=2
@@ -4023,9 +4052,10 @@ SFTPGO_PLUGINS__0__AUTO_MTLS=1
 </ul>
 <h3 id="cloud-storage-backends">Cloud storage backends</h3>
 <ul>
-<li><code>SFTPGO_HOOK__S3_CHECK_PARENT_DIR</code>, set to <code>1</code> to prevent uploads to non-existent directories when using S3 backends, emulating the behavior of a local filesystem. By default, uploads to non-existent directories are allowed on cloud storage backends due to their flat structure.</li>
-<li><code>SFTPGO_HOOK__GCS_CHECK_PARENT_DIR</code>, set to <code>1</code> to prevent uploads to non-existent directories when using Google Cloud Storage backends.</li>
-<li><code>SFTPGO_HOOK__AZBLOB_CHECK_PARENT_DIR</code>, set to <code>1</code> to prevent uploads to non-existent directories when using Azure Blob Storage backends.</li>
+<li><code>SFTPGO_HOOK__S3_CHECK_PARENT_DIR</code>, set to <code>1</code> to check, before each upload and directory creation, that the parent directory exists when using S3 backends, emulating the behavior of a local filesystem. Uploads that ask to create their missing parent directories, such as WebClient folder uploads, create them. By default, uploads to non-existent directories are allowed on cloud storage backends due to their flat structure.</li>
+<li><code>SFTPGO_HOOK__S3_CONDITIONAL_WRITES</code>, set to <code>1</code> to make uploads and copies, including the copy step of renames, on S3-compatible services conditional, as they are on AWS S3: an upload fails if another session creates, replaces or removes the target file while it is in progress, see <a href="../s3/#concurrent-changes">Concurrent changes</a>. Enable it only if the service supports conditional requests (<code>If-Match</code> and <code>If-None-Match</code>) on single and multipart uploads and on server-side copies: on a service that rejects valid conditional requests every overwrite fails, on one that ignores them for some of these requests the corresponding operations are not protected. The setting applies to every S3 backend that is not on AWS.</li>
+<li><code>SFTPGO_HOOK__GCS_CHECK_PARENT_DIR</code>, set to <code>1</code> to check, before each upload and directory creation, that the parent directory exists when using Google Cloud Storage backends.</li>
+<li><code>SFTPGO_HOOK__AZBLOB_CHECK_PARENT_DIR</code>, set to <code>1</code> to check, before each upload and directory creation, that the parent directory exists when using Azure Blob Storage backends.</li>
 <li><code>SFTPGO_HOOK__AZBLOB__DISABLE_CHECKSUM</code>, set to <code>1</code> to disable the CRC64 transactional checksum sent on every Azure Blob upload. Useful for emulators or gateways that do not accept the <code>x-ms-content-crc64</code> header. By default the checksum is enabled so the Azure service can verify each uploaded block.</li>
 <li><code>SFTPGO_HOOK__GCS_TRUSTED_JSON_CREDENTIALS</code>, set to <code>1</code> to allow the use of any JSON-based credential file for Google Cloud Storage (GCS) backends. When enabled, SFTPGo will accept JSON credentials beyond the standard service account formats, useful in trusted environments. Use with caution, as this bypasses stricter validation.</li>
 </ul>
@@ -4073,6 +4103,7 @@ SFTPGO_PLUGINS__0__AUTO_MTLS=1
 <h3 id="event-manager">Event manager</h3>
 <ul>
 <li><code>SFTPGO_HOOK__EVENT_REPORT_MAX_RESULTS</code>, sets the maximum number of events loaded into memory when generating an event report. This is a server-side safety limit to prevent excessive memory usage regardless of the configured time window. Default: <code>10000</code>.</li>
+<li><code>SFTPGO_HOOK__DATA_RETENTION_MAX_RESULTS</code>, sets the maximum number of folders recorded in the data retention reports of a rule execution. The configured folders are always recorded and marked if the report is truncated; the retention is applied to all the files anyway. Default: <code>10000</code>.</li>
 </ul>
 <h3 id="ssh-server">SSH server</h3>
 <ul>
@@ -4100,7 +4131,7 @@ SFTPGO_PLUGINS__0__AUTO_MTLS=1
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="October 29, 2026 06:41:25 UTC">2026-10-29 06:41:25</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 30, 2026 11:52:59 UTC">2026-11-30 11:52:59</span>
   </span>
 
     
@@ -4174,10 +4205,10 @@ SFTPGO_PLUGINS__0__AUTO_MTLS=1
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

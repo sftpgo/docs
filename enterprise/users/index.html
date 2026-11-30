@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/users/",
         "inLanguage": "en",
         "datePublished": "2026-09-08T09:20:06Z",
-        "dateModified": "2026-10-17T09:29:45Z",
+        "dateModified": "2026-11-29T11:20:44Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -2587,6 +2587,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/ldap-auth/" class="md-nav__link">
         
   
@@ -3917,7 +3945,7 @@
 <ul>
 <li><strong>Hooks</strong>: excludes this user from the check password, pre-login and external authentication hooks. <strong>External auth cache time</strong> and <strong>Pre-login hook cache time</strong> skip the hook for the given seconds after a successful login.</li>
 <li><strong>Local accounts beside external ones</strong>: a user with the external authentication hook disabled is verified against the credentials stored in SFTPGo, so local accounts coexist with the ones from an <a href="../external-auth/">external system</a> or an authentication plugin such as LDAP. The OpenID Connect counterpart is described in <a href="../oidc/#oidc-and-local-credentials">OIDC and local credentials</a>.</li>
-<li><strong>Disable filesystem checks</strong>: skips the existence checks and the automatic creation of the root directory and of the virtual folder directories at login.</li>
+<li><strong>Disable filesystem checks</strong>: skips the existence checks and the automatic creation of the root directory and of the virtual folder directories.</li>
 </ul>
 <h2 id="quota-and-limits">Quota and limits</h2>
 <p>The <strong>Disk quota and bandwidth limits</strong> section holds:</p>
@@ -3929,7 +3957,7 @@
 <li><strong>Max upload size</strong>: the size of a single upload, in bytes (the <code>MB</code>/<code>GB</code>/<code>TB</code> suffix is accepted).</li>
 </ul>
 <p><code>0</code> means no limit everywhere.</p>
-<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Quota and data transfer usage are counters kept by SFTPGo: they follow what goes through it and drift when the storage changes in another way or a transfer is interrupted by a restart. Run a quota scan after changing the storage outside SFTPGo or restoring a backup, and schedule one with the <a href="../eventmanager/">Event Manager</a> where the counters must stay accurate. <code>delayed_quota_update</code> in the <a href="../config-file/#data-provider">configuration</a> batches the updates.</p>
+<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Quota and data transfer usage are counters kept by SFTPGo and follow the storage approximately. They can drift, for example when the storage changes outside SFTPGo, a transfer is interrupted by a restart, concurrent operations act on the same files or directories, or <a href="../custom-actions/">pre-actions</a> and <a href="../eventmanager/">Event Manager</a> actions change files. Schedule a quota scan with the Event Manager, preferably when the accounts are idle, and run one after changing the storage outside SFTPGo or restoring a backup. <a href="../config-file/#upload_mode-flags">Atomic uploads</a> reduce the drift caused by concurrent uploads.</p>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> An upload is admitted against the usage recorded when it starts and is capped at the space left at that moment, so uploads running at the same time each see the same free space. A periodic check, about once a minute, stops the transfers that together exceed the quota, so a burst of concurrent uploads can momentarily exceed it by roughly what the client moves within that window. Once the usage is above the quota every further upload is refused. Allow a small margin when sizing tight quotas for clients that upload in parallel.</p>
 <h2 id="groups">Groups</h2>
 <p>A user belongs to at most one primary group and to any number of secondary and membership groups. The primary and the secondary groups contribute settings to the user at login, so the stored user and the configuration that applies can differ; the <strong>Effective configuration</strong> entry of the users list shows the result. <strong>Custom placeholders</strong> are values a group can reference to derive a path per user. See <a href="../groups/">Groups</a>.</p>
@@ -3961,7 +3989,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="October 17, 2026 09:29:45 UTC">2026-10-17 09:29:45</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 29, 2026 11:20:44 UTC">2026-11-29 11:20:44</span>
   </span>
 
     
@@ -4035,10 +4063,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

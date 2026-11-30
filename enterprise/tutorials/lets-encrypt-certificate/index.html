@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -40,14 +40,14 @@
 
     
     <meta name="keywords" content="SFTPGo, SFTP server, FTP server, SCP, WebDAV, S3, Google Cloud Storage, Azure Blob, Managed File Transfer, MFT, 2FA, Data At Rest Encryption, file sharing, secure file transfer, SaaS, on-premise, REST API, Kubernetes, Helm chart, OIDC, LDAP">
-  <meta name="description" content="Obtain a free Let's Encrypt TLS certificate for SFTPGo and configure automatic renewal for HTTPS, FTPS, and WebDAV.">
+  <meta name="description" content="Enable HTTPS and FTPS in SFTPGo with free Let's Encrypt SSL/TLS certificates, obtained from the WebAdmin via ACME and renewed automatically.">
   <meta property="og:title" content="Let's Encrypt TLS Certificates - SFTPGo docs">
   <meta property="og:url" content="https://docs.sftpgo.com/enterprise/tutorials/lets-encrypt-certificate/">
-  <meta property="og:description" content="Obtain a free Let's Encrypt TLS certificate for SFTPGo and configure automatic renewal for HTTPS, FTPS, and WebDAV.">
+  <meta property="og:description" content="Enable HTTPS and FTPS in SFTPGo with free Let's Encrypt SSL/TLS certificates, obtained from the WebAdmin via ACME and renewed automatically.">
   <meta property="og:image" content="https://sftpgo.com/assets/img/og-image.png">
   <meta property="og:type" content="article">
   <meta name="twitter:title" content="Let's Encrypt TLS Certificates - SFTPGo docs">
-  <meta name="twitter:description" content="Obtain a free Let's Encrypt TLS certificate for SFTPGo and configure automatic renewal for HTTPS, FTPS, and WebDAV.">
+  <meta name="twitter:description" content="Enable HTTPS and FTPS in SFTPGo with free Let's Encrypt SSL/TLS certificates, obtained from the WebAdmin via ACME and renewed automatically.">
   <meta name="twitter:image" content="https://sftpgo.com/assets/img/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
 
@@ -92,12 +92,12 @@
       {
         "@type": "TechArticle",
         "headline": "Let\u0027s Encrypt TLS Certificates",
-        "description": "Obtain a free Let\u0027s Encrypt TLS certificate for SFTPGo and configure automatic renewal for HTTPS, FTPS, and WebDAV.",
+        "description": "Enable HTTPS and FTPS in SFTPGo with free Let\u0027s Encrypt SSL/TLS certificates, obtained from the WebAdmin via ACME and renewed automatically.",
         "image": "https://sftpgo.com/assets/img/og-image.png",
         "url": "https://docs.sftpgo.com/enterprise/tutorials/lets-encrypt-certificate/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-10-16T18:24:15Z",
+        "dateModified": "2026-11-11T11:27:45Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -135,7 +135,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#securing-sftpgo-with-a-free-lets-encrypt-tls-certificate" class="md-skip">
+        <a href="#lets-encrypt-tls-certificates" class="md-skip">
           Skip to content
         </a>
       
@@ -1082,38 +1082,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#obtaining-a-certificate-using-the-lego-cli-tool" class="md-nav__link">
+  <a href="#before-you-start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Obtaining a certificate using the Lego CLI tool
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Obtaining a certificate using the Lego CLI tool">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#automatic-certificate-renewal-using-the-lego-cli-tool" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Automatic certificate renewal using the Lego CLI tool
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#obtaining-a-certificate-using-the-acme-protocol-built-into-sftpgo" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Obtaining a certificate using the ACME protocol built into SFTPGo
+        Before you start
       
     </span>
   </a>
@@ -1121,10 +1093,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#enable-https-for-sftpgo-web-ui-and-rest-api" class="md-nav__link">
+  <a href="#get-the-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enable HTTPS for SFTPGo Web UI and REST API
+        Get the certificate
       
     </span>
   </a>
@@ -1132,10 +1104,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#enable-https-for-webdav-service" class="md-nav__link">
+  <a href="#enable-https" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enable HTTPS for WebDAV service
+        Enable HTTPS
       
     </span>
   </a>
@@ -1143,10 +1115,76 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#enable-explicit-ftp-over-tls" class="md-nav__link">
+  <a href="#changing-the-domains" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enable explicit FTP over TLS
+        Changing the domains
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#renewal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Renewal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clusters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clusters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration-file-and-command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration file and command line
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-the-certificate-in-other-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using the certificate in other services
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-an-existing-web-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using an existing web server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#certificates-from-other-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Certificates from other tools
       
     </span>
   </a>
@@ -2560,6 +2598,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../plugins/ldap-auth/" class="md-nav__link">
         
   
@@ -3641,38 +3707,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#obtaining-a-certificate-using-the-lego-cli-tool" class="md-nav__link">
+  <a href="#before-you-start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Obtaining a certificate using the Lego CLI tool
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Obtaining a certificate using the Lego CLI tool">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#automatic-certificate-renewal-using-the-lego-cli-tool" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Automatic certificate renewal using the Lego CLI tool
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#obtaining-a-certificate-using-the-acme-protocol-built-into-sftpgo" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Obtaining a certificate using the ACME protocol built into SFTPGo
+        Before you start
       
     </span>
   </a>
@@ -3680,10 +3718,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#enable-https-for-sftpgo-web-ui-and-rest-api" class="md-nav__link">
+  <a href="#get-the-certificate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enable HTTPS for SFTPGo Web UI and REST API
+        Get the certificate
       
     </span>
   </a>
@@ -3691,10 +3729,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#enable-https-for-webdav-service" class="md-nav__link">
+  <a href="#enable-https" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enable HTTPS for WebDAV service
+        Enable HTTPS
       
     </span>
   </a>
@@ -3702,10 +3740,76 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#enable-explicit-ftp-over-tls" class="md-nav__link">
+  <a href="#changing-the-domains" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enable explicit FTP over TLS
+        Changing the domains
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#renewal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Renewal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clusters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clusters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration-file-and-command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration file and command line
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-the-certificate-in-other-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using the certificate in other services
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-an-existing-web-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Using an existing web server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#certificates-from-other-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Certificates from other tools
       
     </span>
   </a>
@@ -3777,167 +3881,73 @@
 
 
 
-<h1 id="securing-sftpgo-with-a-free-lets-encrypt-tls-certificate">Securing SFTPGo with a free Let's Encrypt TLS Certificate</h1>
-<p>This tutorial shows how to obtain and renew a free Let's encrypt TLS certificate for the SFTPGo Web UI and REST API, the WebDAV service and the FTP service.</p>
-<p>Obtaining a Let's Encrypt certificate involves solving a domain validation challenge issued by an ACME (Automatic Certificate Management Environment) server. This challenge verifies your ownership of the domain(s) you're trying to obtain a certificate for. Different challenge types exist, the most commonly used being <code>HTTP-01</code>. As its name suggests, it uses the HTTP protocol. While HTTP servers can be configured to use any TCP port, this challenge will only work on port <code>80</code> due to security measures.</p>
-<p>More info about the supported <a href="https://letsencrypt.org/docs/challenge-types/" target="_blank">challenge types</a>.</p>
-<p>There are several tools that allow you to obtain a Let's encrypt TLS certificate, in this tutorial we'll show how to use the <a href="https://github.com/go-acme/lego" target="_blank">lego</a> CLI tool and the ACME protocol built into SFTPGo.</p>
-<p>The <code>lego</code> CLI supports all the Let's encrypt challenge types.
-The ACME protocol built into SFTPGo supports <code>HTTP-01</code> and <code>TLS-ALPN-01</code> challenge types.</p>
-<p>In this tutorial we'll focus on <code>HTTP-01</code> challenge type and make the following assumptions:</p>
+<h1 id="lets-encrypt-tls-certificates">Let's Encrypt TLS certificates</h1>
+<p>SFTPGo can obtain free TLS certificates from <a href="https://letsencrypt.org/" target="_blank">Let's Encrypt</a> and renew them automatically. One certificate serves the WebAdmin, the WebClient and the REST API over HTTPS, and can also be used for FTP over TLS, WebDAV over HTTPS and the telemetry server. Certificates are stored in the data provider, so every node of a <a href="../../clustering/">cluster</a> uses the same certificate and no file has to be copied.</p>
+<p>This tutorial uses the WebAdmin UI. The same result can be reached from the <a href="#configuration-file-and-command-line">configuration file and the command line</a>.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>Let's Encrypt issues a certificate after checking that you control the domain: it connects to the domain on port <code>80</code> and requests a temporary file that SFTPGo serves for the duration of the check (the <code>HTTP-01</code> challenge). You need:</p>
 <ul>
-<li>we are running SFTPGo on Linux</li>
-<li>we need a TLS certificate for the <code>sftpgo.com</code> domain</li>
-<li>we have an existing web server already running on port <code>80</code> for the <code>sftpgo.com</code> domain and the web root path is <code>/var/www/sftpgo.com</code></li>
+<li>a DNS name, for example <code>sftpgo.example.com</code>, that resolves to the public IP address of the SFTPGo server;</li>
+<li>port <code>80</code> of that address reachable from the Internet, so open it in firewalls and security groups;</li>
+<li>no other service listening on port <code>80</code> of the server. SFTPGo opens the port only while a certificate is requested or renewed. If a web server already uses it, see <a href="#using-an-existing-web-server">Using an existing web server</a>.</li>
 </ul>
-<h2 id="obtaining-a-certificate-using-the-lego-cli-tool">Obtaining a certificate using the Lego CLI tool</h2>
-<p>Download the latest <a href="https://github.com/go-acme/lego/releases" target="_blank">lego release</a> and extract the lego binary in <code>/usr/local/bin</code>, then verify that it works.</p>
-<pre><code class="language-shell">lego -v
-lego version 4.4.0 linux/amd64
+<p>The SFTPGo packages run the service with the permission to listen on ports below 1024, port <code>80</code> included.</p>
+<h2 id="get-the-certificate">Get the certificate</h2>
+<ol>
+<li>In the WebAdmin, open <strong>Server Manager &gt; Configurations</strong> and expand <strong>Automatic Certificates (Let's Encrypt)</strong>.</li>
+<li>Fill in the form:
+    - <strong>Domain</strong>: the DNS name of the server. To have one certificate valid for several names, separate them with commas, for example <code>sftpgo.example.com,files.example.com</code>.
+    - <strong>Email</strong>: the address Let's Encrypt uses for notices about the account.
+    - <strong>Port</strong>: leave <code>80</code>. Set another port only if port <code>80</code> is forwarded to it, for example by a firewall rule or a container port mapping.
+    - <strong>Protocols</strong>: the services that use the certificate.</li>
+<li>Click <strong>Save</strong>.</li>
+</ol>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/acme-webadmin.png" data-desc-position="bottom" data-gallery="acme"><img alt="Automatic certificates form" data-gallery="acme" src="../../assets/img/acme-webadmin.png"></a></p>
+<p>SFTPGo requests the certificate when you save, and saves the configuration only if the certificate is issued. If the request fails, the page shows an error and the server logs contain the reason, most often a DNS name that does not resolve to the server yet or port <code>80</code> blocked by a firewall.</p>
+<h2 id="enable-https">Enable HTTPS</h2>
+<p>The first time, restart the SFTPGo service, or its container, to switch the services to TLS. After the restart:</p>
+<ul>
+<li><strong>WebAdmin, WebClient and REST API</strong>: the HTTP bindings serve HTTPS on the same port. With the default port the WebAdmin is now at <code>https://sftpgo.example.com:8080/web/admin</code>. A binding keeps its own setting if it already has <code>enable_https</code> with its own certificate, has <code>disable_auto_tls</code> set, or has <code>https_redirect</code> enabled in its <code>security</code> section.</li>
+<li><strong>FTP</strong>: clients can secure the FTP bindings with explicit TLS (<code>AUTH TLS</code>). To make TLS mandatory, set <code>tls_mode</code> to <code>1</code> on the binding.</li>
+<li><strong>WebDAV</strong>: the bindings serve HTTPS.</li>
+</ul>
+<p>FTP and WebDAV must be enabled in the configuration file, by setting a port on their bindings: see <a href="../../ftp/">FTP</a> and <a href="../../webdav/">WebDAV</a>.</p>
+<p>To serve the web interfaces on the standard HTTPS port, set the binding port to <code>443</code>, for example by creating the file <code>/etc/sftpgo/env.d/httpd.env</code> with the following content, and restart the service:</p>
+<pre><code class="language-shell">SFTPGO_HTTPD__BINDINGS__0__PORT=443
 </code></pre>
-<p>We'll store the certificates in <code>/var/lib/lego</code> so create this directory.</p>
-<pre><code class="language-shell">sudo mkdir -p /var/lib/lego
+<h2 id="changing-the-domains">Changing the domains</h2>
+<p>To add a domain, or to replace the domain with another one, edit <strong>Domain</strong> and click <strong>Save</strong>. SFTPGo requests a certificate for the new names and the services switch to it immediately, with no restart. On a cluster, the other nodes switch to it as soon as the configuration is saved.</p>
+<p>If the HTTP bindings have the <code>security</code> section enabled, the domains of the certificate are always allowed host names on the bindings that serve it, and a domain removed from the list is refused at once: see <a href="../../config-file/#security"><code>allowed_hosts</code></a>.</p>
+<p>A restart is needed only to enable TLS on a service that did not use it before: a protocol added to <strong>Protocols</strong>, or an FTP or WebDAV service enabled in the configuration file.</p>
+<h2 id="renewal">Renewal</h2>
+<p>SFTPGo checks the certificate twice a day and renews it when it expires in 30 days or less, a threshold set by <a href="../../config-file/#acme"><code>renew_days</code></a>. With <code>renew_days</code> set to <code>0</code>, SFTPGo renews within the window suggested by Let's Encrypt, which also requests early renewals when certificates have to be revoked. The renewed certificate is used immediately by the services, with no restart. On a cluster, one node renews it and the other nodes switch to it within ten minutes.</p>
+<p>To be notified of renewals and failures, create an <a href="../../eventmanager/">event rule</a> with the <strong>Certificate renewal</strong> trigger and an email or HTTP notification action.</p>
+<h2 id="clusters">Clusters</h2>
+<p>Any node can renew the certificate, and the Let's Encrypt check must reach the node that requested it. If a load balancer forwards port <code>80</code> to the nodes, use a web root on storage shared by all the nodes, as described in <a href="#using-an-existing-web-server">Using an existing web server</a>, and serve it from the load balancer or from a web server, so that every node can answer the check.</p>
+<h2 id="configuration-file-and-command-line">Configuration file and command line</h2>
+<p>For automated deployments, configure the <a href="../../config-file/#acme"><code>acme</code> section</a> with environment variables, for example in the file <code>/etc/sftpgo/env.d/acme.env</code>:</p>
+<pre><code class="language-shell">SFTPGO_ACME__DOMAINS="sftpgo.example.com"
+SFTPGO_ACME__EMAIL="admin@example.com"
 </code></pre>
-<p>Now obtain a certificate. The HTTP based challenge will be created in a file in <code>/var/www/sftpgo.com/.well-known/acme-challenge</code>. This directory must be publicly served by your web server.</p>
-<pre><code class="language-shell">sudo lego --accept-tos --path="/var/lib/lego" --email="&lt;you email address here&gt;" --domains="sftpgo.com" --http.webroot="/var/www/sftpgo.com" --http run
+<p>Then obtain the first certificate with the <code>acme run</code> command, as the <code>sftpgo</code> user:</p>
+<pre><code class="language-shell">sudo -u sftpgo sftpgo acme run -c /etc/sftpgo
 </code></pre>
-<p>You should be now able to list your certificate.</p>
-<pre><code class="language-shell">sudo lego --path="/var/lib/lego" list
-Found the following certs:
-  Certificate Name: sftpgo.com
-    Domains: sftpgo.com
-    Expiry Date: 2021-09-09 19:41:51 +0000 UTC
-    Certificate Path: /var/lib/lego/certificates/sftpgo.com.crt
+<p>The command must be able to receive the Let's Encrypt check. The <code>sftpgo</code> user cannot listen on port <code>80</code> outside the service: forward port <code>80</code> to an unprivileged port and set it with <code>SFTPGO_ACME__HTTP01_CHALLENGE__PORT</code>, or use a <a href="#using-an-existing-web-server">web root</a>. Restart the service once the command succeeds to enable HTTPS. The service then renews the certificate as described above.</p>
+<p>Domains saved in the WebAdmin take precedence over the configuration file.</p>
+<h2 id="using-the-certificate-in-other-services">Using the certificate in other services</h2>
+<p>The <code>acme export</code> command writes the certificate SFTPGo obtained from Let's Encrypt to files that other services on the server can use:</p>
+<pre><code class="language-shell">sudo -u sftpgo sftpgo acme export -c /etc/sftpgo
 </code></pre>
-<p>Now copy the certificate inside a private path to the SFTPGo service.</p>
-<pre><code class="language-shell">sudo mkdir -p /var/lib/sftpgo/certs
-sudo cp /var/lib/lego/certificates/sftpgo.com.{crt,key} /var/lib/sftpgo/certs
-sudo chown -R sftpgo:sftpgo /var/lib/sftpgo/certs
+<p>It writes <code>&lt;domain&gt;.crt</code>, with the certificate chain, and <code>&lt;domain&gt;.key</code>, readable only by the <code>sftpgo</code> user, into the <code>certs_path</code> directory of the <a href="../../config-file/#acme"><code>acme</code> section</a>, or into the directory set with <code>--dir</code>. The files are named after the certificate domains, for example <code>sftpgo.example.com.crt</code>. Run the command as the <code>sftpgo</code> user: with a SQLite database, running it as root can create database files the service cannot write.</p>
+<p>Renewals update the certificate stored by SFTPGo, not the files. Run the command periodically: it rewrites the files only when the certificate changes, and exits with <code>0</code> when it wrote them, <code>2</code> when they already hold the certificate, <code>1</code> on errors. Reload the services that use the files only when it exits with <code>0</code>. On a cluster, run it on each node that needs the files.</p>
+<h2 id="using-an-existing-web-server">Using an existing web server</h2>
+<p>If a web server already listens on port <code>80</code>, SFTPGo can write the challenge files into a directory that this web server publishes, instead of answering the check itself. Set the web root in the configuration file, for example in <code>/etc/sftpgo/env.d/acme.env</code>:</p>
+<pre><code class="language-shell">SFTPGO_ACME__HTTP01_CHALLENGE__WEBROOT="/var/www/sftpgo.example.com"
 </code></pre>
-<h3 id="automatic-certificate-renewal-using-the-lego-cli-tool">Automatic certificate renewal using the Lego CLI tool</h3>
-<p>SFTPGo can reload TLS certificates without service interruption, so we'll create a small bash script that copies the certificates inside the SFTPGo private directory and instructs SFTPGo to load them. We then configure <code>lego</code> to run this script when the certificates are renewed.</p>
-<p>Create the file <code>/usr/local/bin/sftpgo_lego_hook</code> with the following contents.</p>
-<pre><code class="language-shell">#!/bin/bash
-
-PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
-
-CERTS_DIR=/var/lib/sftpgo/certs
-mkdir -p ${CERTS_DIR}
-
-cp ${LEGO_CERT_PATH} ${LEGO_CERT_KEY_PATH} ${CERTS_DIR}
-
-chown -R sftpgo:sftpgo ${CERTS_DIR}
-systemctl reload sftpgo
-</code></pre>
-<p>Ensure that this script is executable.</p>
-<pre><code class="language-shell">sudo chmod 755 /usr/local/bin/sftpgo_lego_hook
-</code></pre>
-<p>Now create a daily cron job to check the certificate expiration and renew it if necessary. For example create the file <code>/etc/cron.daily/lego</code> with the following contents.</p>
-<pre><code class="language-shell">#!/bin/bash
-
-lego --accept-tos --path="/var/lib/lego" --email="&lt;you email address here&gt;" --domains="sftpgo.com" --http-timeout 60 --http.webroot="/var/www/sftpgo.com" --http renew --renew-hook="/usr/local/bin/sftpgo_lego_hook"
-</code></pre>
-<p>Ensure that this cron script is executable.</p>
-<pre><code class="language-shell">sudo chmod 755 /etc/cron.daily/lego
-</code></pre>
-<p>When the certificate is renewed you should see SFTPGo logs like the following to confirm that the new certificate was successfully loaded.</p>
-<pre><code class="language-json">{"level":"debug","time":"2021-06-14T20:05:15.785","sender":"service","message":"Received reload request"}
-{"level":"debug","time":"2021-06-14T20:05:15.785","sender":"httpd","message":"TLS certificate \"/var/lib/sftpgo/certs/sftpgo.com.crt\" successfully loaded"}
-{"level":"debug","time":"2021-06-14T20:05:15.785","sender":"ftpd","message":"TLS certificate \"/var/lib/sftpgo/certs/sftpgo.com.crt\" successfully loaded"}
-{"level":"debug","time":"2021-06-14T20:05:15.786","sender":"webdavd","message":"TLS certificate \"/var/lib/sftpgo/certs/sftpgo.com.crt\" successfully loaded"}
-</code></pre>
-<h2 id="obtaining-a-certificate-using-the-acme-protocol-built-into-sftpgo">Obtaining a certificate using the ACME protocol built into SFTPGo</h2>
-<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Starting from SFTPGo v2.5.0 you can also request certificates from the Server Manager -&gt; Configurations -&gt; ACME section of the WebAdmin UI.</p>
-<p>You can open the SFTPGo configuration file, search for the <code>acme</code> section and change it as follow.</p>
-<pre><code class="language-json">  "acme": {
-    "domains": ["sftpgo.com"],
-    "email": "&lt;you email address here&gt;",
-    "key_type": "P256",
-    "ca_endpoint": "https://acme-v02.api.letsencrypt.org/directory",
-    "renew_days": 30,
-    "http01_challenge": {
-      "port": 80,
-      "proxy_header": "",
-      "webroot": "/var/www/sftpgo.com"
-    },
-    "tls_alpn01_challenge": {
-      "port": 0
-    }
-  }
-</code></pre>
-<p>Alternatively (recommended), you can use environment variables by creating the file <code>/etc/sftpgo/env.d/acme.env</code> with the following content.</p>
-<pre><code class="language-shell">SFTPGO_ACME__DOMAINS="sftpgo.com"
-SFTPGO_ACME__EMAIL="&lt;you email address here&gt;"
-SFTPGO_ACME__HTTP01_CHALLENGE__WEBROOT="/var/www/sftpgo.com"
-</code></pre>
-<p>Make sure that the <code>sftpgo</code> user can write to the <code>/var/www/sftpgo.com</code> directory or pre-create the <code>/var/www/sftpgo.com/.well-known/acme-challenge</code> directory with the appropriate permissions.
-This directory must be publicly served by your web server.</p>
-<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> in this example we assume you have an existing HTTP server. If not, you can leave the web root blank and SFTPGo will resolve the HTTP01 challenge by itself. The built-in challenge server listens on port 80, a privilege the <code>sftpgo</code> user lacks when the command below is run by hand: with a blank web root obtain the first certificate from the WebAdmin instead, since the service runs with the capability to bind port 80.</p>
-<p>Register your account and obtain certificates by running the following command.</p>
-<pre><code class="language-bash">sudo -E su - sftpgo -m -s /bin/bash -c 'sftpgo acme run -c /etc/sftpgo'
-</code></pre>
-<p>If this command completes successfully, you are done. The SFTPGo service will take care of the automatic renewal of certificates for the configured domains. The certificates are stored in the database: HTTPS is enabled automatically on the HTTP bindings, and the FTP and WebDAV services use the same certificate when none is configured for them. The sections below, which point the bindings at certificate files, apply to certificates obtained with <code>lego</code>.</p>
-<h2 id="enable-https-for-sftpgo-web-ui-and-rest-api">Enable HTTPS for SFTPGo Web UI and REST API</h2>
-<p>You can open the SFTPGo configuration file, search for the <code>httpd</code> section and change it as follow.</p>
-<pre><code class="language-json">  "httpd": {
-    "bindings": [
-      {
-        "port": 9443,
-        "address": "",
-        "enable_web_admin": true,
-        "enable_web_client": true,
-        "enable_rest_api": true,
-        "enable_https": true,
-        "certificate_file": "/var/lib/sftpgo/certs/sftpgo.com.crt",
-        "certificate_key_file": "/var/lib/sftpgo/certs/sftpgo.com.key",
-        .....
-</code></pre>
-<p>Alternatively (recommended), you can use environment variables by creating the file <code>/etc/sftpgo/env.d/httpd.env</code> with the following content.</p>
-<pre><code class="language-shell">SFTPGO_HTTPD__BINDINGS__0__PORT=9443
-SFTPGO_HTTPD__BINDINGS__0__ENABLE_HTTPS=1
-SFTPGO_HTTPD__BINDINGS__0__CERTIFICATE_FILE="/var/lib/sftpgo/certs/sftpgo.com.crt"
-SFTPGO_HTTPD__BINDINGS__0__CERTIFICATE_KEY_FILE="/var/lib/sftpgo/certs/sftpgo.com.key"
-</code></pre>
-<p>Restart SFTPGo to apply the changes. The HTTPS service is now available on port <code>9443</code>.</p>
-<h2 id="enable-https-for-webdav-service">Enable HTTPS for WebDAV service</h2>
-<p>You can open the SFTPGo configuration file, search for the <code>webdavd</code> section and change it as follow.</p>
-<pre><code class="language-json">  "webdavd": {
-    "bindings": [
-      {
-        "port": 10443,
-        "address": "",
-        "enable_https": true,
-        "certificate_file": "/var/lib/sftpgo/certs/sftpgo.com.crt",
-        "certificate_key_file": "/var/lib/sftpgo/certs/sftpgo.com.key",
-        ...
-</code></pre>
-<p>Alternatively (recommended), you can use environment variables by creating the file <code>/etc/sftpgo/env.d/webdavd.env</code> with the following content.</p>
-<pre><code class="language-shell">SFTPGO_WEBDAVD__BINDINGS__0__PORT=10443
-SFTPGO_WEBDAVD__BINDINGS__0__ENABLE_HTTPS=1
-SFTPGO_WEBDAVD__CERTIFICATE_FILE="/var/lib/sftpgo/certs/sftpgo.com.crt"
-SFTPGO_WEBDAVD__CERTIFICATE_KEY_FILE="/var/lib/sftpgo/certs/sftpgo.com.key"
-</code></pre>
-<p>Restart SFTPGo to apply the changes. WebDAV is now availble over HTTPS on port <code>10443</code>.</p>
-<h2 id="enable-explicit-ftp-over-tls">Enable explicit FTP over TLS</h2>
-<p>You can open the SFTPGo configuration file, search for the <code>ftpd</code> section and change it as follow.</p>
-<pre><code class="language-json">  "ftpd": {
-    "bindings": [
-      {
-        "port": 2121,
-        "address": "",
-        "apply_proxy_config": true,
-        "tls_mode": 1,
-        "certificate_file": "/var/lib/sftpgo/certs/sftpgo.com.crt",
-        "certificate_key_file": "/var/lib/sftpgo/certs/sftpgo.com.key",
-        ...
-</code></pre>
-<p>Alternatively (recommended), you can use environment variables by creating the file <code>/etc/sftpgo/env.d/ftpd.env</code> with the following content.</p>
-<pre><code class="language-shell">SFTPGO_FTPD__BINDINGS__0__PORT=2121
-SFTPGO_FTPD__BINDINGS__0__TLS_MODE=1
-SFTPGO_FTPD__BINDINGS__0__CERTIFICATE_FILE="/var/lib/sftpgo/certs/sftpgo.com.crt"
-SFTPGO_FTPD__BINDINGS__0__CERTIFICATE_KEY_FILE="/var/lib/sftpgo/certs/sftpgo.com.key"
-</code></pre>
-<p>Restart SFTPGo to apply the changes. FTPES service is now available on port <code>2121</code> and TLS is required for both control and data connection (<code>tls_mode</code> is 1).</p>
+<p>and restart the service. The web server must serve the <code>.well-known/acme-challenge</code> subdirectory of that path for the certificate domains over plain HTTP on port <code>80</code>, and the <code>sftpgo</code> user must be able to create files in it.</p>
+<p>With a web root the <strong>Port</strong> set in the WebAdmin is not used. The web root is also the way to redirect port <code>80</code> to HTTPS with SFTPGo itself: a binding on port <code>80</code> with <code>https_redirect</code> occupies the port, so the check must be answered from the web root.</p>
+<h2 id="certificates-from-other-tools">Certificates from other tools</h2>
+<p>To manage certificates outside SFTPGo, obtain them with a client such as <a href="https://certbot.eff.org/" target="_blank">Certbot</a>, set <code>certificate_file</code> and <code>certificate_key_file</code> on the bindings, and reload SFTPGo after each renewal, for example from a Certbot deploy hook running <code>systemctl reload sftpgo</code>: the reload loads the new certificate files without interrupting the service. Alternatively, terminate TLS on a load balancer or reverse proxy in front of SFTPGo.</p>
 
 
 
@@ -3960,7 +3970,7 @@ SFTPGO_FTPD__BINDINGS__0__CERTIFICATE_KEY_FILE="/var/lib/sftpgo/certs/sftpgo.com
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="October 16, 2026 18:24:15 UTC">2026-10-16 18:24:15</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 11, 2026 11:27:45 UTC">2026-11-11 11:27:45</span>
   </span>
 
     
@@ -4034,10 +4044,10 @@ SFTPGO_FTPD__BINDINGS__0__CERTIFICATE_KEY_FILE="/var/lib/sftpgo/certs/sftpgo.com
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

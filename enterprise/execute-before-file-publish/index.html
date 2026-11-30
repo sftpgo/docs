@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/execute-before-file-publish/",
         "inLanguage": "en",
         "datePublished": "2026-04-26T15:47:01Z",
-        "dateModified": "2026-09-08T09:20:06Z",
+        "dateModified": "2026-11-29T11:20:44Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -2439,6 +2439,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/ldap-auth/" class="md-nav__link">
         
   
@@ -2761,6 +2789,17 @@
     <span class="md-ellipsis">
       
         Synchronous mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#existing-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Existing files
       
     </span>
   </a>
@@ -3851,6 +3890,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#existing-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Existing files
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4112,13 +4162,13 @@
 <h1 id="execute-before-file-publish">Execute Before File Publish</h1>
 <h2 id="overview">Overview</h2>
 <p>SFTPGo supports running actions on uploaded files <strong>before</strong> they are published at their final path. This feature is designed for use cases where files must be verified, scanned, or processed before being published — such as antivirus scanning, content validation, DLP checks, or format conversion.</p>
-<p>When enabled, an upload is written to a temporary file while the configured actions run. If all actions succeed, the file is renamed to its final path. If any action fails, the temporary file is removed, or quarantined by the action, and the file never appears at its final path.</p>
+<p>When enabled, an upload is written to a temporary file while the configured actions run. If all actions succeed, the file is renamed to its final path. If any action fails, the temporary file is removed, or quarantined by the action, and the uploaded content never appears at its final path. See <a href="#existing-files">Existing files</a> for uploads to a file that already exists.</p>
 <p>Two modes are available:</p>
 <ul>
 <li><strong>Asynchronous</strong> ("Execute before file publish" only): the client receives a success response immediately without waiting for the actions to complete. Use it for long-running actions where client timeout is a concern.</li>
 <li><strong>Synchronous</strong> ("Execute before file publish" + "Synchronous execution"): the client waits for the actions to complete and receives success or failure. Use it when the client needs immediate feedback and timeout is acceptable.</li>
 </ul>
-<p>In both modes the file is not at its final path until all actions succeed. The temporary file is an ordinary file in the destination directory: configure the <a href="#step-2-configure-file-pattern-filter">file pattern filter</a> below to hide it from the user and from anyone else who reaches that directory.</p>
+<p>In both modes the uploaded file is not at its final path until all actions succeed. The temporary file is an ordinary file in the destination directory: configure the <a href="#step-2-configure-file-pattern-filter">file pattern filter</a> below to hide it from the user and from anyone else who reaches that directory.</p>
 <h2 id="how-it-works">How It Works</h2>
 <h3 id="asynchronous-mode">Asynchronous mode</h3>
 <ol>
@@ -4127,7 +4177,7 @@
 <li>The client receives a success response — the upload is complete from their perspective.</li>
 <li>The configured actions run on the temporary file in the background (e.g., antivirus scan via ICAP).</li>
 <li>If all actions pass: the file is renamed to its final path.</li>
-<li>If any action fails: the temporary file is removed, or quarantined by the action, and the file never appears at its final path.</li>
+<li>If any action fails: the temporary file is removed, or quarantined by the action, and the uploaded file never appears at its final path.</li>
 </ol>
 <h3 id="synchronous-mode">Synchronous mode</h3>
 <ol>
@@ -4137,9 +4187,14 @@
 <li>If all actions pass: the file is renamed to its final path, the client receives a success response.</li>
 <li>If any action fails: the temporary file is removed, or quarantined by the action, and the client receives an error response.</li>
 </ol>
+<h3 id="existing-files">Existing files</h3>
+<ul>
+<li><strong>Replaced file</strong>: the client truncates the file when it opens it, as FTP <code>STOR</code>, WebDAV and HTTP uploads and most SFTP clients (WinSCP, FileZilla, OpenSSH <code>sftp</code>) do. The upload is written to a new temporary file and the previous version stays at the final path, accessible, while the upload and the actions run. It is replaced when the actions succeed and kept when they reject the upload.</li>
+<li><strong>Continued file</strong>: the client keeps the existing content, as a resume, an FTP <code>APPE</code> or an SFTP client that opens the file without truncating it do. On local and SFTP storage this includes OpenSSH <code>scp</code>, which opens the file without truncating it and truncates it at the end. The upload starts from the existing file, which is moved to the temporary path, so the actions scan the whole file. If they reject it, or with mode <code>1</code> the upload is interrupted, the whole file is removed, including its previous content.</li>
+</ul>
 <h2 id="requirements">Requirements</h2>
 <ul>
-<li><strong>Atomic uploads must be enabled.</strong> Set the environment variable <code>SFTPGO_COMMON__UPLOAD_MODE=1</code>. Mode <code>2</code> (atomic with resume support) also stages uploads, but it keeps interrupted uploads at their final path without running the actions: use mode <code>1</code>.</li>
+<li><strong>Atomic uploads must be enabled.</strong> Set the environment variable <code>SFTPGO_COMMON__UPLOAD_MODE=1</code>. Mode <code>2</code> (atomic with resume support) also stages uploads, but it keeps interrupted uploads at their final path without running the actions, replacing the previous version of the file (on S3, Google Cloud Storage and Azure Blob when the <a href="../config-file/#upload_mode-flags">flag that stores partial files</a> is set): use mode <code>1</code>. With mode <code>1</code> an interrupted upload is removed and the previous version of a replaced file stays in place.</li>
 <li><strong>A file pattern filter that hides the temporary files.</strong> Without it, the temporary file appears in directory listings and can be downloaded, renamed or deleted like any other file, by the uploader and by every user who reaches that directory, while the actions run. With a deny pattern for <code>.sftpgo-upload*</code> and the <strong>Hide</strong> policy the temporary file is invisible to users; the configured actions read it regardless, since <a href="../eventmanager/#how-an-action-is-authorized">event actions are not bound by file pattern filters</a>.</li>
 </ul>
 <h2 id="configuration">Configuration</h2>
@@ -4192,7 +4247,7 @@
 <h3 id="step-3-create-an-event-action">Step 3: Create an Event Action</h3>
 <p>Create an action that will process the uploaded file. Supported action types include:</p>
 <ul>
-<li><strong>ICAP</strong> — Built-in antivirus/DLP scanning. Supports every storage backend (local, encrypted, S3, Azure, GCS, SFTP).</li>
+<li><strong>ICAP</strong> — Built-in antivirus/DLP scanning, on every backend listed in <a href="#storage-backend-support">Storage Backend Support</a>.</li>
 <li><strong>HTTP</strong> — Call an external webhook for custom validation.</li>
 <li><strong>Command</strong> — Run a local script or program.</li>
 <li><strong>Any other action type</strong> — Email notifications, filesystem operations, etc.</li>
@@ -4256,16 +4311,21 @@
 <tr>
 <td>SFTP (remote)</td>
 <td>Yes</td>
-<td>When buffer size is 0 (direct streaming)</td>
+<td>When buffer size is 0 (direct streaming). Uploads that replace a file require a server that renames over existing files, see <a href="../sftpfs/#atomic-uploads">SFTP</a></td>
 </tr>
 <tr>
 <td>FTP (remote)</td>
 <td>Yes</td>
-<td>Rename via RNFR/RNTO</td>
+<td>Rename via RNFR/RNTO. Uploads that replace a file require a server that renames over existing files, see <a href="../ftpfs/#limitations">FTP</a></td>
+</tr>
+<tr>
+<td>HTTP (remote)</td>
+<td>No</td>
+<td>Atomic uploads are not supported</td>
 </tr>
 </tbody>
 </table>
-<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Renaming on cloud storage involves a server-side copy followed by a delete. For very large files, this adds latency proportional to the file size. This overhead is in addition to the action processing time. On S3, Azure Blob, Google Cloud Storage and FTP backends staging is enabled as soon as one rule with "Execute before file publish" exists: every upload on these backends, by any user and whether or not it matches the rule, goes through the temporary file and the rename.</p>
+<p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> Renaming on cloud storage involves a server-side copy followed by a delete. For very large files, this adds latency proportional to the file size. This overhead is in addition to the action processing time. On S3, Azure Blob, Google Cloud Storage and FTP backends staging is enabled as soon as one rule with "Execute before file publish" exists: every upload on these backends, by any user and whether or not it matches the rule, goes through the temporary file and the rename. The rename publishes the file over whatever is at the final path at that moment: with staged uploads the last publish wins, also on the backends whose direct uploads are <a href="../s3/#concurrent-changes">conditional</a>.</p>
 <h2 id="client-behavior">Client Behavior</h2>
 <h3 id="async-mode-execute-before-file-publish-only">Async mode (Execute before file publish only)</h3>
 <ul>
@@ -4280,9 +4340,10 @@
 <h3 id="the-file-while-the-actions-run">The file while the actions run</h3>
 <p>Until the actions complete and the file is renamed:</p>
 <ul>
-<li><strong>The final path does not exist.</strong> It is absent from directory listings, and download, rename and delete on it fail with "file not found". This applies to every user and every connection, including the uploader's.</li>
-<li><strong>Size checks from the uploading session work on SFTP and FTP.</strong> Many clients verify an upload by requesting the attributes of the file they just sent. Within the SFTP or FTP session that performed the upload, such a request on the final path returns the size and modification time of the uploaded file while the actions run, so these clients report success. Any other session, and any other user, sees the final path as missing.</li>
-<li><strong>WebDAV and HTTP verification requests report the file as missing.</strong> These protocols send each request on its own connection, so a check performed after the upload (for example a <code>PROPFIND</code>) does not find the file until the actions complete; clients that verify uploads may report an error or retry. Use sync mode for these protocols.</li>
+<li><strong>A new or continued file is not at its final path.</strong> It is absent from directory listings, and download, rename and delete on it fail with "file not found". This applies to every user and every connection, including the uploader's.</li>
+<li><strong>A replaced file keeps its previous version at the final path.</strong> Listings, downloads, renames and deletes see the previous content, size and modification time. When the actions succeed the uploaded file is published at the final path, also if the previous version was renamed or deleted in the meantime.</li>
+<li><strong>Size checks from the uploading session work on SFTP and FTP.</strong> Many clients verify an upload by requesting the attributes of the file they just sent. Within the SFTP or FTP session that performed the upload, such a request on the final path returns the size and modification time of the uploaded file while the actions run, also when the previous version is still there, so these clients report success. Any other session, and any other user, sees the final path as missing for a new or continued file, or the previous version of a replaced file.</li>
+<li><strong>WebDAV and HTTP verification requests see the uploaded file once the actions complete.</strong> These protocols send each request on its own connection, so a check performed after the upload (for example a <code>PROPFIND</code>) reports a new or continued file as missing, or returns the previous version of a replaced file, until the actions complete; clients that verify uploads may report an error or retry. Use sync mode for these protocols.</li>
 <li><strong>The temporary file</strong> (<code>.sftpgo-upload.*</code>) is in the destination directory. With the file pattern filter of step 2 it is hidden from users and every operation on it is blocked; without the filter it is listed and accessible like any other file. The configured actions read it in either case.</li>
 </ul>
 <h2 id="interaction-between-staged-and-non-staged-rules">Interaction between staged and non-staged rules</h2>
@@ -4291,7 +4352,7 @@
 <li>Rules with "Execute before file publish" execute <strong>first</strong>, on the temporary file (before rename).</li>
 <li>If all staged actions succeed, the file is renamed to its final path.</li>
 <li>Rules <strong>without</strong> "Execute before file publish" (standard sync or async actions in separate rules) execute <strong>after</strong> the rename, on the file at its final path — the file is visible at this point.</li>
-<li>If any staged action fails, the file is never renamed. The upload is then reported to the other rules as a <strong>failed</strong> upload, like an upload interrupted by the client: a rule whose <strong>Status filters</strong> select the successful status does not run, a rule without a status filter runs with the failed status and finds nothing at the final path. Set <strong>Status filters</strong> to the successful status on rules that must react to published files alone.</li>
+<li>If any staged action fails, the file is never renamed. The upload is then reported to the other rules as a <strong>failed</strong> upload, like an upload interrupted by the client: a rule whose <strong>Status filters</strong> select the successful status does not run, a rule without a status filter runs with the failed status and finds at the final path nothing, or the previous version of a replaced file. Set <strong>Status filters</strong> to the successful status on rules that must react to published files alone.</li>
 </ol>
 <p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Standard sync actions in separate rules do <strong>not</strong> delay the uploader's response when staged actions are present. In async mode, the client receives OK immediately; in sync mode, only the staged actions block the client. In both cases, standard actions in other rules run after the rename, in the background. If you need an action to block the client AND run before the file is visible, use "Execute before file publish" combined with "Synchronous execution" on the same action in the same rule.</p>
 <h2 id="combining-with-other-actions">Combining with Other Actions</h2>
@@ -4313,7 +4374,7 @@
 <h2 id="limitations">Limitations</h2>
 <ul>
 <li><strong>Requires atomic upload mode.</strong> If atomic uploads are not enabled, the "Execute before file publish" option is ignored: actions with only this option are skipped and a warning is logged; actions that also have "Synchronous execution" run as regular synchronous actions on the file at its final path, so the file is visible while they run.</li>
-<li><strong>SFTPFs with buffering.</strong> Remote SFTP backends with <code>buffer_size &gt; 0</code> do not support atomic uploads. Staged actions are not available for this configuration.</li>
+<li><strong>SFTPFs with buffering and HTTPFs.</strong> Remote SFTP backends with <code>buffer_size &gt; 0</code> and HTTP backends do not support atomic uploads, so staged actions are not available for them.</li>
 <li><strong>No client notification on failure (async mode only).</strong> In async mode, the client receives a success response before actions run, so there is no protocol-level way to inform the client if an action fails. Use event rules with email or HTTP actions to notify administrators. In sync mode (both options enabled), the client receives the error directly.</li>
 <li><strong>Filesystem rename/move actions are not recommended.</strong> Actions that modify the file location (rename, move) during staged execution break the subsequent atomic rename — the temp file is no longer at the expected path. Use rename/move actions in separate post-upload rules instead, where they operate on the file at its final path.</li>
 </ul>
@@ -4339,7 +4400,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="September 8, 2026 09:20:06 UTC">2026-09-08 09:20:06</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 29, 2026 11:20:44 UTC">2026-11-29 11:20:44</span>
   </span>
 
     
@@ -4413,10 +4474,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

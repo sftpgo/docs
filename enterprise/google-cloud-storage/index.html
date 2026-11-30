@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/google-cloud-storage/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-10-22T12:24:07Z",
+        "dateModified": "2026-11-30T11:52:59Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -2312,6 +2312,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#concurrent-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrent changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limitations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2540,6 +2551,34 @@
     
   
     OpenID Connect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
   
 
     
@@ -3702,6 +3741,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#concurrent-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrent changes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limitations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3870,6 +3920,9 @@
 </ul>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> The single operation carries every entry of the folder, so a folder rename requires that the same <a href="../access-control/#per-directory-permissions">per-directory permissions and file pattern filters</a> govern the source and the destination, as on every other backend that renames a directory in one operation. Where they differ, move the contents instead.</p>
 <p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Only enable HNS if your GCS bucket has Hierarchical Namespace enabled. Using this setting with a standard (flat namespace) bucket will cause errors.</p>
+<h2 id="concurrent-changes">Concurrent changes</h2>
+<p>Uploads, copies and removals are conditional: an upload fails if, while it is in progress, another session or another SFTPGo instance creates, replaces or removes the target file, a copy fails if the target was created or replaced after SFTPGo read it, a removal fails if the file was replaced or removed in the meantime. This also allows failed requests to be retried safely.</p>
+<p>A rename is a copy followed by the removal of the source, and both steps are conditional: if the source is replaced after the copy, the removal fails and both the source and the copy at the target are kept. On buckets with <a href="#hierarchical-namespace-hns">Hierarchical Namespace</a> a directory rename is a single folder operation instead.</p>
 <h2 id="limitations">Limitations</h2>
 <p>This backend has the same limitations as the <a href="../s3/">S3 backend</a>:</p>
 <ul>
@@ -3877,8 +3930,9 @@
 <li>Opening a file for both reading and writing at the same time is not supported.</li>
 <li><code>rename</code> is implemented as copy + delete for objects. With HNS enabled, folder renames are atomic.</li>
 <li>Renaming non-empty directories is not supported unless HNS is enabled.</li>
+<li>The bucket accepts an object below an existing file, which creates a name that is both a file and a directory: clients cannot open it as a directory. Standard clients upload into the directories they browse to, so they work as expected: such a name comes from a client that writes to a path below an existing file. Uploads that create their missing parent directories, copies, renames and the filesystem actions of the Event Manager check, before writing, that every existing component of the target path is a directory. Plain uploads and directory creations are written directly, as the bucket allows: their missing parent directories appear implicitly and, written below an existing file, they create such a name. Setting <code>SFTPGO_HOOK__GCS_CHECK_PARENT_DIR</code> to <code>1</code> checks them too. This is off by default because every plain upload and directory creation then costs extra requests to read its parent directory and requires that directory to exist, so clients must create directories before uploading into them. Each check is a separate request from the write: an object stored by another client in between can still create such a name.</li>
 <li>An object whose key has an empty, <code>.</code> or <code>..</code> segment names no entry: it is not listed, and removing the directory that holds it keeps the directory until the object is removed with the provider tools.</li>
-<li>Upload resume is disabled by default and requires re-uploading the entire file when enabled.</li>
+<li>Upload resume is supported: the resumed data is written to a temporary object and then combined with the existing one. An interrupted upload leaves something to resume only with the <a href="../config-file/#upload_mode-flags">flag that stores partial files</a> (<code>8</code>).</li>
 <li>A local home directory is required for temporary files, unless in-memory pipes are enabled via <code>SFTPGO_HOOK__MEMORY_PIPES__ENABLED=1</code>.</li>
 <li>Clients that require advanced filesystem-like features (e.g., <code>sshfs</code>) are not supported.</li>
 <li>Object keys are compared as written within the bucket, and two folders are the same storage only when they name the same bucket. Do not map folders onto overlapping key prefixes of a bucket, and keep copy targets outside their source: see <a href="../access-control/#copy-and-move-onto-the-same-entry">Copy and move onto the same entry</a>.</li>
@@ -3906,7 +3960,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="October 22, 2026 12:24:07 UTC">2026-10-22 12:24:07</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 30, 2026 11:52:59 UTC">2026-11-30 11:52:59</span>
   </span>
 
     
@@ -3980,10 +4034,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/virtual-folders/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-10-29T06:41:25Z",
+        "dateModified": "2026-11-19T19:03:04Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -2593,6 +2593,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/ldap-auth/" class="md-nav__link">
         
   
@@ -3913,7 +3941,7 @@
 </tbody>
 </table>
 <p>For example, a folder that serves the local directory <code>/srv/data/shared</code>, mapped at <code>/shared</code>, lets the user work on <code>/srv/data/shared</code> through the <code>/shared</code> path.</p>
-<p>At login SFTPGo creates the missing parent directories of each mount path in the user's root filesystem and, for folders on local disk, the mapped directory itself. The mount path and the directories above it cannot be renamed or removed by the user while the mapping exists.</p>
+<p>At login SFTPGo creates the missing parent directories of each mount path in the user's root filesystem. For folders on local disk the mapped directory is created on first access to the mount. The mount path and the directories above it cannot be renamed or removed by the user while the mapping exists.</p>
 <p>A folder can also be mounted at the user's root path (<code>/</code>) to give several users the same storage. The user's own root filesystem is hidden in this case.</p>
 <h2 id="sub-path-mounts">Sub-path mounts</h2>
 <p>A mapping can serve a part of the folder instead of its root, in two forms:</p>
@@ -3921,7 +3949,8 @@
 <li><strong>Sub-path</strong>: the mount serves the folder starting from the given sub-path, which does not appear in the paths the user sees.</li>
 <li><strong>Exposed sub-paths</strong>: the mount exposes the listed sub-paths, each as a directory under the mount path.</li>
 </ul>
-<p>Both take absolute POSIX paths, for example <code>/dataset1</code>, and a mapping uses one form or the other. The sub-path is appended to the storage location of the folder: the key prefix for S3, Google Cloud Storage and Azure Blob folders, the root path for SFTP folders, the directory for local and encrypted folders. On <a href="../ftpfs/#remote-directory">FTP</a> and <a href="../httpfs/#remote-directory">HTTP</a> folders it becomes part of the remote directory and follows its rules: the backend must be listed in the <a href="../config-file/"><code>allow_remote_directory</code></a> setting and the resulting path is a starting path rather than a boundary.</p>
+<p>Both take absolute POSIX paths, for example <code>/dataset1</code>, and a mapping uses one form or the other. The sub-path is appended to the storage location of the folder: the key prefix for S3, Google Cloud Storage and Azure Blob folders, the root path for SFTP folders, the directory for local and encrypted folders. On local and encrypted folders the sub-path is resolved inside the folder: a symbolic link on it is followed while it stays inside the folder, and a sub-path leading outside the folder reports an error on every operation of that mount. On <a href="../sftpfs/#sftp-root-directory-and-path-confinement">SFTP</a> folders with a root directory other than <code>/</code> it is resolved from that directory and must be made of directories. On <a href="../ftpfs/#remote-directory">FTP</a> and <a href="../httpfs/#remote-directory">HTTP</a> folders it becomes part of the remote directory and follows its rules: the backend must be listed in the <a href="../config-file/"><code>allow_remote_directory</code></a> setting and the resulting path is a starting path rather than a boundary.</p>
+<p>What a sub-path or an exposed sub-path serves is the directory found at that path inside the folder when the mount is accessed: an account that can write the folder above it decides that content by renaming or moving directories. Give write access to the folder root, or to the directories above a sub-path, only to accounts trusted with everything the sub-paths expose.</p>
 <h3 id="sub-path">Sub-path</h3>
 <p>A folder mapped at <code>/files</code> with sub-path <code>/tenants/alice</code> presents the content of <code>tenants/alice</code> directly at <code>/files</code>. The same folder can be mapped several times with different sub-paths, at mount paths of your choice: <code>/current</code> can serve the folder's <code>/2026</code> sub-path while <code>/archive</code> serves <code>/2025</code>.</p>
 <p>On group mappings the sub-path accepts the <a href="../groups/#placeholders">placeholders</a>: a single mapping with sub-path <code>/tenants/%username%</code> gives each member its own sub-tree of one shared folder, at the same mount path for every user. A member the placeholder has no value for gets no mount for that mapping and logs in with the others, as described on the groups page.</p>
@@ -3981,7 +4010,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="October 29, 2026 06:41:25 UTC">2026-10-29 06:41:25</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 19, 2026 19:03:04 UTC">2026-11-19 19:03:04</span>
   </span>
 
     
@@ -4055,10 +4084,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   

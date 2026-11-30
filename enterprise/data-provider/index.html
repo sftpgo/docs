@@ -12,10 +12,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/data-provider/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-09-08T09:20:06Z",
+        "dateModified": "2026-11-30T11:52:59Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -726,6 +726,17 @@
     <span class="md-ellipsis">
       
         Running initprovider manually
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backups-and-restores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backups and restores
       
     </span>
   </a>
@@ -2588,6 +2599,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../scim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SCIM Deprovisioning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../plugins/ldap-auth/" class="md-nav__link">
         
   
@@ -3680,6 +3719,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#backups-and-restores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backups and restores
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#loading-a-dump-from-the-command-line" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3837,10 +3887,11 @@
 <p><strong>In the default configuration, you do not need to initialize the data provider manually.</strong> SFTPGo creates the schema on first startup and applies any pending migrations on every subsequent startup, provided the configured credentials can issue DDL on the target database. Just point SFTPGo at an empty database (or accept the default SQLite file) and start the service.</p>
 <p>What you do need to provide yourself:</p>
 <ul>
-<li><strong>PostgreSQL, MySQL, CockroachDB</strong>: create the empty database (or schema) and a user with sufficient privileges before starting SFTPGo.</li>
+<li><strong>PostgreSQL, MySQL/MariaDB, CockroachDB</strong>, including compatible databases and the managed services of AWS, Azure and Google Cloud: create the empty database (or schema) and a user with sufficient privileges before starting SFTPGo. For credentials that rotate, such as AWS RDS/Aurora IAM authentication or Microsoft Entra ID, see <a href="../config-file/#data-provider"><code>password_provider</code></a>.</li>
 <li><strong>SQLite</strong>: the database file is created automatically.</li>
 <li><strong>Memory and bolt</strong>: no database to create. After an SFTPGo upgrade the existing data may be migrated automatically on first startup.</li>
 </ul>
+<p>The memory and bolt providers load every object of a type to list it or back it up, and serve a single instance: for a large configuration use SQLite (single instance), PostgreSQL, MySQL/MariaDB or CockroachDB, or a compatible database, and for instances sharing a data provider PostgreSQL, MySQL/MariaDB or CockroachDB, or a compatible one.</p>
 <p>For step-by-step setup instructions for each database, see <a href="../configuration-examples/#database-providers">Configuration examples</a>.</p>
 <h2 id="running-initprovider-manually">Running initprovider manually</h2>
 <p><code>initprovider</code> is a one-shot command that performs the same schema creation and migration that SFTPGo normally does at startup. You only need it when you have set <code>update_mode</code> to <code>1</code> — that is, when you explicitly disable automatic checks/updates so that migrations cannot run under the service's own credentials. Common reasons:</p>
@@ -3856,6 +3907,13 @@
 </code></pre>
 <p>With <code>update_mode = 0</code> (the default) running <code>initprovider</code> is harmless — it just performs the same work the next startup would have done — but it is not required.</p>
 <p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Some data providers (e.g. MySQL and CockroachDB) do not support schema changes within a transaction, so a forcibly-aborted migration can leave the schema in an inconsistent state. CockroachDB also does not implement <code>pg_advisory_lock</code>, which means migrations cannot be serialized at the database level: make sure only one SFTPGo instance runs migrations against CockroachDB at a time — either by starting instances sequentially, or by setting <code>update_mode</code> to <code>1</code> on every instance and running <code>initprovider</code> from a single operator job.</p>
+<h2 id="backups-and-restores">Backups and restores</h2>
+<p>A backup, or dump, is a provider-independent JSON document with the objects of the requested scopes: users, groups, folders, admins and so on. It is produced by the <code>dumpdata</code> REST API, by the "Maintenance" section of the WebAdmin, by the periodic backup and by the backup <a href="../eventmanager/">event action</a>, and restored by the <code>loaddata</code> REST API, by the WebAdmin and by <code>initprovider</code>.</p>
+<p>With PostgreSQL, MySQL, CockroachDB and SQLite in WAL mode, the default, a backup reflects a single point in time, also while the configuration keeps changing. A backup saved to a file on the server appears under its name once it is complete.</p>
+<p>A backup and a restore can be limited to some types of data: select them under "Data to include" in the WebAdmin, or pass <code>scopes</code>, comma separated, to <code>dumpdata</code> and <code>loaddata</code>. A restore of selected types takes from the backup those types only; restore the types the selected ones reference, such as the groups and folders of the users, unless they already exist.</p>
+<p>The WebAdmin restore runs in the background: the "Maintenance" page shows its outcome. With the REST API, set <code>async=true</code> on <code>loaddata</code> to restore in the background and poll the returned task: a synchronous restore of a large backup can outlast the timeout of the client or of a proxy in front of SFTPGo. One restore runs at a time on an instance, and across the instances sharing a data provider: a restore requested meanwhile is refused.</p>
+<p>A restore accepts a backup of up to 20 MB. For a larger file raise the limit with the <code>SFTPGO_HOOK__HTTPD_MAX_RESTORE_SIZE</code> environment variable, described under <a href="../env-vars/#http-server-limits">HTTP server limits</a>, on the instance that performs the restore: the same limit applies to the REST API, the WebAdmin and <code>initprovider</code>. A backup carries every field of each object, so size the limit on the backups the server produces: 20,000 users with three virtual folders each, and their 60,000 folders, take about 70 MB. A restore keeps the backup in memory while it runs.</p>
+<p>A restore stops at the first object the server refuses to save, such as a user referencing a group that is neither in the backup nor already defined, and keeps what it restored before: correct the object and run the restore again. A file that is not a valid backup is refused before anything is restored.</p>
 <h2 id="loading-a-dump-from-the-command-line">Loading a dump from the command line</h2>
 <p><code>initprovider</code> can restore a provider dump — the JSON produced by the <code>dumpdata</code> REST API or from the "Maintenance" section of the WebAdmin — and then exit, so an instance can be seeded or refreshed without starting the service. The schema work runs first, so a single command initializes an empty database and populates it:</p>
 <pre><code class="language-bash">sftpgo initprovider --loaddata-from /path/to/backup.json
@@ -3892,7 +3950,6 @@
 </tr>
 </tbody>
 </table>
-<p>A restore accepts a dump of up to 20 MB. For a larger file raise the limit with the <code>SFTPGO_HOOK__HTTPD_MAX_RESTORE_SIZE</code> environment variable, described under <a href="../env-vars/#http-server-limits">HTTP server limits</a>, on the instance that performs the restore: the same limit applies to the REST API and the WebAdmin.</p>
 <p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> A dump holds the whole configuration, including password hashes and the KMS-encrypted secrets, so protect the file and the channel that carries it as you would the database itself.</p>
 <p>The command loads the data and exits, so it starts no scheduler and runs no quota scan: use <code>serve --loaddata-scan</code> when the restored users need their quota recalculated. It leaves the data provider <a href="../custom-actions/#provider-events">actions hook</a> alone for the same reason.</p>
 <h3 id="restoring-a-dump-as-a-mirror">Restoring a dump as a mirror</h3>
@@ -3978,7 +4035,7 @@ Some examples for supported upgrade paths are:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="September 8, 2026 09:20:06 UTC">2026-09-08 09:20:06</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 30, 2026 11:52:59 UTC">2026-11-30 11:52:59</span>
   </span>
 
     
@@ -4052,10 +4109,10 @@ Some examples for supported upgrade paths are:</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["search.suggest", "search.highlight", "search.share", "navigation.path", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   
