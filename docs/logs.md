@@ -58,10 +58,10 @@ The logs can be divided into the following categories:
 - `connection_id` string. Unique connection identifier
 - `protocol` string. `SFTP`, `SCP`, `SSH`, `FTP`, `HTTP`, `DAV`, `DataRetention`, `EventAction`
 
-**http logs**, REST API logs:
+**http logs**, REST API and web interface request logs:
 
 - `sender` string. `httpd`
-- `level` string
+- `level` string. `debug` for successful requests, `warn` for client errors, `error` for server errors
 - `time` string. Date/time with millisecond precision
 - `local_addr` string. IP/port of the local address the connection arrived on. For example `127.0.0.1:1234`
 - `remote_addr` string. IP and, optionally, port of the remote client. For example `127.0.0.1:1234` or `127.0.0.1`
@@ -76,6 +76,8 @@ The logs can be divided into the following categories:
 - `tls_ver` string. TLS version. Added for HTTPS
 - `cipher_suite` string. Negotiated cipher suite. Added for HTTPS
 - `kex` string. Key exchange mechanism. Added for HTTPS
+
+WebDAV requests are logged with `sender` `webdavd` and the same levels; over HTTPS they include the `tls_ver`, `cipher_suite` and `kex` fields.
 
 **connection failed logs**, logs for failed attempts to initialize a connection. A connection can fail for an authentication error or other errors such as a client abort or a timeout
 
@@ -100,7 +102,7 @@ The logs can be divided into the following categories:
 - `connection_id` string. Optional.
 - `client` string. Client software name if available.
 - `encrypted`, boolean
-- `info` string. Optional additional information.
+- `info` string. Optional additional information. For SSH, the negotiated algorithms: key exchange, host key, ciphers and MACs. For FTP over TLS, the TLS version, cipher suite and key exchange.
 
 **administrator login logs**, logs for WebAdmin, REST API and OpenID Connect login attempts of administrators
 

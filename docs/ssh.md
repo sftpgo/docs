@@ -65,20 +65,20 @@ SFTPGo supports modern cryptographic algorithms with secure defaults. All algori
 
 SFTPGo uses post-quantum algorithms in both the key exchange and the signatures of the SSH protocol:
 
-- **Key exchange**: `mlkem768x25519-sha256`, ML-KEM-768 combined with X25519, enabled by default and first in the default list.
+- **Key exchange**: `mlkem768x25519-sha256`, ML-KEM-768 combined with X25519, enabled by default.
 - **Signatures**: host and user keys can use ML-DSA, pure (`ssh-mldsa-44`, `ssh-mldsa-65`, `ssh-mldsa-87`) or hybrid with Ed25519 (`ssh-mldsa44-ed25519`). All of them are enabled by default, and an `ssh-mldsa44-ed25519` host key is generated with the other default keys, see [Host keys](#host-keys).
 
-The client picks, in its own order of preference, among the algorithms both sides support: clients without post-quantum support use the classical ones.
+The client picks, in its own order of preference, among the algorithms both sides support: clients without post-quantum support use the classical ones. The [login logs](logs.md) record the algorithms each connection negotiated.
 
 ### Key exchange (KEX)
 
-Default algorithms (in preference order):
+Default algorithms:
 
-1. `mlkem768x25519-sha256` (post-quantum hybrid)
-2. `curve25519-sha256`
-3. `ecdh-sha2-nistp256`, `ecdh-sha2-nistp384`, `ecdh-sha2-nistp521`
-4. `diffie-hellman-group14-sha256`
-5. `diffie-hellman-group-exchange-sha256`
+- `mlkem768x25519-sha256` (post-quantum hybrid)
+- `curve25519-sha256`
+- `ecdh-sha2-nistp256`, `ecdh-sha2-nistp384`, `ecdh-sha2-nistp521`
+- `diffie-hellman-group14-sha256`
+- `diffie-hellman-group-exchange-sha256`
 
 SHA-512 based KEX algorithms are available but disabled by default because they are slow. Legacy algorithms (`diffie-hellman-group1-sha1`, `diffie-hellman-group14-sha1`) are available but disabled by default for security reasons.
 
