@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/config-file/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-11-29T11:20:44Z",
+        "dateModified": "2026-12-03T18:25:23Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -5722,7 +5722,7 @@
 <td><code>kex_algorithms</code></td>
 <td>list of strings</td>
 <td><code>mlkem768x25519-sha256</code>, <code>curve25519-sha256</code>, <code>ecdh-sha2-nistp256</code>, <code>ecdh-sha2-nistp384</code>, <code>ecdh-sha2-nistp521</code>, <code>diffie-hellman-group14-sha256</code>, <code>diffie-hellman-group-exchange-sha256</code></td>
-<td>KEX (Key Exchange) algorithms in preference order. Leave empty for defaults. Supported values: <code>mlkem768x25519-sha256</code>, <code>curve25519-sha256</code> (also enables alias <code>curve25519-sha256@libssh.org</code>), <code>ecdh-sha2-nistp256</code>, <code>ecdh-sha2-nistp384</code>, <code>ecdh-sha2-nistp521</code>, <code>diffie-hellman-group14-sha256</code>, <code>diffie-hellman-group16-sha512</code>, <code>diffie-hellman-group14-sha1</code>, <code>diffie-hellman-group1-sha1</code>, <code>diffie-hellman-group-exchange-sha256</code>, <code>diffie-hellman-group-exchange-sha1</code>. SHA-512 based KEXs are disabled by default because they are slow.</td>
+<td>KEX (Key Exchange) algorithms. Leave empty for defaults. Supported values: <code>mlkem768x25519-sha256</code>, <code>curve25519-sha256</code> (also enables alias <code>curve25519-sha256@libssh.org</code>), <code>ecdh-sha2-nistp256</code>, <code>ecdh-sha2-nistp384</code>, <code>ecdh-sha2-nistp521</code>, <code>diffie-hellman-group14-sha256</code>, <code>diffie-hellman-group16-sha512</code>, <code>diffie-hellman-group14-sha1</code>, <code>diffie-hellman-group1-sha1</code>, <code>diffie-hellman-group-exchange-sha256</code>, <code>diffie-hellman-group-exchange-sha1</code>. SHA-512 based KEXs are disabled by default because they are slow.</td>
 </tr>
 <tr>
 <td><code>min_dh_group_exchange_key_size</code></td>
@@ -5734,13 +5734,13 @@
 <td><code>ciphers</code></td>
 <td>list of strings</td>
 <td><code>aes128-gcm@openssh.com</code>, <code>aes256-gcm@openssh.com</code>, <code>chacha20-poly1305@openssh.com</code>, <code>aes128-ctr</code>, <code>aes192-ctr</code>, <code>aes256-ctr</code></td>
-<td>Allowed ciphers in preference order. Leave empty for defaults. Supported values: <code>aes128-gcm@openssh.com</code>, <code>aes256-gcm@openssh.com</code>, <code>chacha20-poly1305@openssh.com</code>, <code>aes128-ctr</code>, <code>aes192-ctr</code>, <code>aes256-ctr</code>, <code>aes128-cbc</code>, <code>aes192-cbc</code>, <code>aes256-cbc</code>, <code>3des-cbc</code>, <code>arcfour256</code>, <code>arcfour128</code>, <code>arcfour</code>. <img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Ciphers disabled by default are insecure; an active attacker can recover plaintext if you enable them.</td>
+<td>Allowed ciphers. Leave empty for defaults. Supported values: <code>aes128-gcm@openssh.com</code>, <code>aes256-gcm@openssh.com</code>, <code>chacha20-poly1305@openssh.com</code>, <code>aes128-ctr</code>, <code>aes192-ctr</code>, <code>aes256-ctr</code>, <code>aes128-cbc</code>, <code>aes192-cbc</code>, <code>aes256-cbc</code>, <code>3des-cbc</code>, <code>arcfour256</code>, <code>arcfour128</code>, <code>arcfour</code>. <img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> Ciphers disabled by default are insecure; an active attacker can recover plaintext if you enable them.</td>
 </tr>
 <tr>
 <td><code>macs</code></td>
 <td>list of strings</td>
 <td><code>hmac-sha2-256-etm@openssh.com</code>, <code>hmac-sha2-256</code></td>
-<td>MAC (Message Authentication Code) algorithms in preference order. Leave empty for defaults. Supported values: <code>hmac-sha2-256-etm@openssh.com</code>, <code>hmac-sha2-256</code>, <code>hmac-sha2-512-etm@openssh.com</code>, <code>hmac-sha2-512</code>, <code>hmac-sha1</code>, <code>hmac-sha1-96</code>.</td>
+<td>MAC (Message Authentication Code) algorithms. Leave empty for defaults. Supported values: <code>hmac-sha2-256-etm@openssh.com</code>, <code>hmac-sha2-256</code>, <code>hmac-sha2-512-etm@openssh.com</code>, <code>hmac-sha2-512</code>, <code>hmac-sha1</code>, <code>hmac-sha1-96</code>.</td>
 </tr>
 <tr>
 <td><code>public_key_algorithms</code></td>
@@ -8423,7 +8423,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 29, 2026 11:20:44 UTC">2026-11-29 11:20:44</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 3, 2026 18:25:23 UTC">2026-12-03 18:25:23</span>
   </span>
 
     

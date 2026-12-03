@@ -4033,19 +4033,19 @@
 <h3 id="post-quantum-cryptography">Post-quantum cryptography</h3>
 <p>SFTPGo uses post-quantum algorithms in both the key exchange and the signatures of the SSH protocol:</p>
 <ul>
-<li><strong>Key exchange</strong>: <code>mlkem768x25519-sha256</code>, ML-KEM-768 combined with X25519, enabled by default and first in the default list.</li>
+<li><strong>Key exchange</strong>: <code>mlkem768x25519-sha256</code>, ML-KEM-768 combined with X25519, enabled by default.</li>
 <li><strong>Signatures</strong>: host and user keys can use ML-DSA, pure (<code>ssh-mldsa-44</code>, <code>ssh-mldsa-65</code>, <code>ssh-mldsa-87</code>) or hybrid with Ed25519 (<code>ssh-mldsa44-ed25519</code>). All of them are enabled by default, and an <code>ssh-mldsa44-ed25519</code> host key is generated with the other default keys, see <a href="#host-keys">Host keys</a>.</li>
 </ul>
 <p>The client picks, in its own order of preference, among the algorithms both sides support: clients without post-quantum support use the classical ones. The <a href="../logs/">login logs</a> record the algorithms each connection negotiated.</p>
 <h3 id="key-exchange-kex">Key exchange (KEX)</h3>
-<p>Default algorithms (in preference order):</p>
-<ol>
+<p>Default algorithms:</p>
+<ul>
 <li><code>mlkem768x25519-sha256</code> (post-quantum hybrid)</li>
 <li><code>curve25519-sha256</code></li>
 <li><code>ecdh-sha2-nistp256</code>, <code>ecdh-sha2-nistp384</code>, <code>ecdh-sha2-nistp521</code></li>
 <li><code>diffie-hellman-group14-sha256</code></li>
 <li><code>diffie-hellman-group-exchange-sha256</code></li>
-</ol>
+</ul>
 <p>SHA-512 based KEX algorithms are available but disabled by default because they are slow. Legacy algorithms (<code>diffie-hellman-group1-sha1</code>, <code>diffie-hellman-group14-sha1</code>) are available but disabled by default for security reasons.</p>
 <h3 id="ciphers">Ciphers</h3>
 <p>Default: <code>aes128-gcm</code>, <code>aes256-gcm</code>, <code>chacha20-poly1305</code>, <code>aes128-ctr</code>, <code>aes192-ctr</code>, <code>aes256-ctr</code>.</p>
