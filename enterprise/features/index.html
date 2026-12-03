@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/features/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-11-19T19:03:04Z",
+        "dateModified": "2026-12-03T18:25:23Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -3880,7 +3880,7 @@
 <li>Per-protocol <a href="../rate-limiting/">rate limiting</a> with per-IP and global limiters.</li>
 <li>Strict Content Security Policy support — no <code>unsafe-eval</code> or <code>unsafe-inline</code> required.</li>
 <li>Configurable SSH algorithms (ciphers, KEX, MACs, host keys) with per-user enforcement of secure algorithms.</li>
-<li>Post-quantum hybrid key exchange for SSH (<code>mlkem768x25519-sha256</code>) and TLS 1.3 (X25519MLKEM768), protecting file transfers against future quantum computing threats while remaining fully backward compatible.</li>
+<li>Post-quantum hybrid key exchange for SSH (<code>mlkem768x25519-sha256</code>) and TLS 1.3 (<code>X25519MLKEM768</code>, <code>SecP256r1MLKEM768</code>, <code>SecP384r1MLKEM1024</code>), protecting file transfers against future quantum computing threats; clients without post-quantum support use the classical key exchanges.</li>
 <li>Let's Encrypt TLS certificates via built-in ACME protocol for HTTPS, FTPS, and WebDAV. TLS certificates can also be uploaded directly from the WebAdmin UI.</li>
 <li>Access time restrictions per user.</li>
 </ul>
@@ -3982,7 +3982,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 19, 2026 19:03:04 UTC">2026-11-19 19:03:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 3, 2026 18:25:23 UTC">2026-12-03 18:25:23</span>
   </span>
 
     

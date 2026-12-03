@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/ssh/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-11-29T11:20:44Z",
+        "dateModified": "2026-12-03T18:25:23Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -4036,7 +4036,7 @@
 <li><strong>Key exchange</strong>: <code>mlkem768x25519-sha256</code>, ML-KEM-768 combined with X25519, enabled by default and first in the default list.</li>
 <li><strong>Signatures</strong>: host and user keys can use ML-DSA, pure (<code>ssh-mldsa-44</code>, <code>ssh-mldsa-65</code>, <code>ssh-mldsa-87</code>) or hybrid with Ed25519 (<code>ssh-mldsa44-ed25519</code>). All of them are enabled by default, and an <code>ssh-mldsa44-ed25519</code> host key is generated with the other default keys, see <a href="#host-keys">Host keys</a>.</li>
 </ul>
-<p>The client picks, in its own order of preference, among the algorithms both sides support: clients without post-quantum support use the classical ones.</p>
+<p>The client picks, in its own order of preference, among the algorithms both sides support: clients without post-quantum support use the classical ones. The <a href="../logs/">login logs</a> record the algorithms each connection negotiated.</p>
 <h3 id="key-exchange-kex">Key exchange (KEX)</h3>
 <p>Default algorithms (in preference order):</p>
 <ol>
@@ -4162,7 +4162,7 @@ openssl pkey -in mldsa.pem -provparam ml-dsa.output_formats=seed-only -out id_ml
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 29, 2026 11:20:44 UTC">2026-11-29 11:20:44</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 3, 2026 18:25:23 UTC">2026-12-03 18:25:23</span>
   </span>
 
     

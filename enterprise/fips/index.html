@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/fips/",
         "inLanguage": "en",
         "datePublished": "2026-06-20T17:54:33Z",
-        "dateModified": "2026-11-05T16:56:08Z",
+        "dateModified": "2026-12-03T18:25:23Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -3827,9 +3827,9 @@
 <h3 id="data-at-rest-encryption-cryptfs">Data-at-rest encryption (CryptFs)</h3>
 <p><a href="../dare/">Encrypted folders</a> use <strong>AES-256-GCM</strong> in FIPS mode. On non-FIPS builds without AES hardware acceleration, SFTPGo may instead use ChaCha20-Poly1305; files encrypted that way cannot be read under FIPS mode and must be re-encrypted first. On hardware with AES-NI — the common case — existing files are already AES-256-GCM and are unaffected.</p>
 <h3 id="tls-ftps-webdav-https-rest">TLS (FTPS, WebDAV, HTTPS, REST)</h3>
-<p>Only approved TLS 1.2 and 1.3 cipher suites and signature algorithms are negotiated. Certificates may use <strong>RSA</strong> (2048-bit or larger), <strong>ECDSA</strong> (P-256/P-384/P-521), or <strong>Ed25519</strong> keys. Clients restricted to non-approved algorithms — notably ChaCha20-Poly1305, or TLS 1.1 and earlier — cannot connect.</p>
+<p>Only approved TLS 1.2 and 1.3 cipher suites and signature algorithms are negotiated. TLS 1.3 offers the post-quantum hybrid key exchanges <code>X25519MLKEM768</code>, <code>SecP256r1MLKEM768</code> and <code>SecP384r1MLKEM1024</code>, as in the standard builds. Certificates may use <strong>RSA</strong> (2048-bit or larger), <strong>ECDSA</strong> (P-256/P-384/P-521), or <strong>Ed25519</strong> keys. Clients restricted to non-approved algorithms — notably ChaCha20-Poly1305, or TLS 1.1 and earlier — cannot connect.</p>
 <h3 id="ssh-sftp">SSH (SFTP)</h3>
-<p>Only approved SSH algorithms are negotiated. Modern key exchanges and AES-GCM/AES-CTR ciphers remain available, so current SSH clients connect without changes; clients pinned to non-approved algorithms, for example ChaCha20-Poly1305, need reconfiguration.</p>
+<p>Only approved SSH algorithms are negotiated. Modern key exchanges, including the post-quantum hybrid <code>mlkem768x25519-sha256</code>, and AES-GCM/AES-CTR ciphers remain available, so current SSH clients connect without changes; clients pinned to non-approved algorithms, for example ChaCha20-Poly1305, need reconfiguration.</p>
 <p>Host keys and user public keys may use <strong>RSA</strong>, <strong>ECDSA</strong>, or <strong>Ed25519</strong>; SHA-1-based algorithms are not accepted. Without configured host keys a FIPS build generates and loads the RSA, ECDSA and Ed25519 keys. The post-quantum ML-DSA keys, pure (<code>ssh-mldsa-44</code>, <code>ssh-mldsa-65</code>, <code>ssh-mldsa-87</code>) and hybrid (<code>ssh-mldsa44-ed25519</code>), are available in the standard builds. Before switching to a FIPS build, remove the ML-DSA host keys from <code>host_keys</code> and from <strong>Server Manager &gt; Configurations &gt; SFTP</strong>, and give the users that authenticate with an ML-DSA key an RSA, ECDSA or Ed25519 key: a FIPS build skips ML-DSA keys at login and refuses them when a user is saved.</p>
 <h3 id="two-factor-authentication-totp">Two-factor authentication (TOTP)</h3>
 <p>TOTP-based <a href="../tutorials/two-factor-authentication/">two-factor authentication</a> works unchanged in FIPS mode and existing enrollments remain valid. The default TOTP configuration uses <strong>HMAC-SHA1</strong>, the RFC 6238 standard supported by every authenticator app. Use <strong>SHA-256</strong> to keep TOTP verification within the validated module: the default <code>sha1</code> is NIST-approved for HMAC (NIST plans to retire SHA-1 for all uses by the end of 2030) but is computed outside the module, which implements the SHA-2 and SHA-3 families.</p>
@@ -3857,7 +3857,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 5, 2026 16:56:08 UTC">2026-11-05 16:56:08</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 3, 2026 18:25:23 UTC">2026-12-03 18:25:23</span>
   </span>
 
     
