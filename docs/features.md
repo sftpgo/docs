@@ -48,7 +48,7 @@ SFTPGo supports a wide range of authentication methods and security controls, fr
 - Per-protocol [rate limiting](rate-limiting.md) with per-IP and global limiters.
 - Strict Content Security Policy support — no `unsafe-eval` or `unsafe-inline` required.
 - Configurable SSH algorithms (ciphers, KEX, MACs, host keys) with per-user enforcement of secure algorithms.
-- Post-quantum hybrid key exchange for SSH (`mlkem768x25519-sha256`) and TLS 1.3 (X25519MLKEM768), protecting file transfers against future quantum computing threats while remaining fully backward compatible.
+- Post-quantum hybrid key exchange for SSH (`mlkem768x25519-sha256`) and TLS 1.3 (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`), protecting file transfers against future quantum computing threats; clients without post-quantum support use the classical key exchanges.
 - Let's Encrypt TLS certificates via built-in ACME protocol for HTTPS, FTPS, and WebDAV. TLS certificates can also be uploaded directly from the WebAdmin UI.
 - Access time restrictions per user.
 

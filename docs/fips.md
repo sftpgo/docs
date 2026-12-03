@@ -36,11 +36,11 @@ Password hashing uses **PBKDF2-SHA256**, which is FIPS-approved.
 
 ### TLS (FTPS, WebDAV, HTTPS, REST)
 
-Only approved TLS 1.2 and 1.3 cipher suites and signature algorithms are negotiated. Certificates may use **RSA** (2048-bit or larger), **ECDSA** (P-256/P-384/P-521), or **Ed25519** keys. Clients restricted to non-approved algorithms — notably ChaCha20-Poly1305, or TLS 1.1 and earlier — cannot connect.
+Only approved TLS 1.2 and 1.3 cipher suites and signature algorithms are negotiated. TLS 1.3 offers the post-quantum hybrid key exchanges `X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`, as in the standard builds. Certificates may use **RSA** (2048-bit or larger), **ECDSA** (P-256/P-384/P-521), or **Ed25519** keys. Clients restricted to non-approved algorithms — notably ChaCha20-Poly1305, or TLS 1.1 and earlier — cannot connect.
 
 ### SSH (SFTP)
 
-Only approved SSH algorithms are negotiated. Modern key exchanges and AES-GCM/AES-CTR ciphers remain available, so current SSH clients connect without changes; clients pinned to non-approved algorithms, for example ChaCha20-Poly1305, need reconfiguration.
+Only approved SSH algorithms are negotiated. Modern key exchanges, including the post-quantum hybrid `mlkem768x25519-sha256`, and AES-GCM/AES-CTR ciphers remain available, so current SSH clients connect without changes; clients pinned to non-approved algorithms, for example ChaCha20-Poly1305, need reconfiguration.
 
 Host keys and user public keys may use **RSA**, **ECDSA**, or **Ed25519**; SHA-1-based algorithms are not accepted. Without configured host keys a FIPS build generates and loads the RSA, ECDSA and Ed25519 keys. The post-quantum ML-DSA keys, pure (`ssh-mldsa-44`, `ssh-mldsa-65`, `ssh-mldsa-87`) and hybrid (`ssh-mldsa44-ed25519`), are available in the standard builds. Before switching to a FIPS build, remove the ML-DSA host keys from `host_keys` and from **Server Manager > Configurations > SFTP**, and give the users that authenticate with an ML-DSA key an RSA, ECDSA or Ed25519 key: a FIPS build skips ML-DSA keys at login and refuses them when a user is saved.
 
