@@ -41,7 +41,7 @@ The features that require `*` (administrators, roles, Event Manager rules and ac
 
 Without isolation a role administrator holding group and folder permissions attaches any group and any virtual folder to its users, including the ones another tenant defined. Resource isolation extends the role to the group and folder catalogs and to the storage the resources of the role may name.
 
-Without isolation a role limits which users an administrator manages, not the storage those users reach: an administrator who can add or edit users, or manage groups or folders, sets any home directory, mapped path and storage configuration, including the credentials stored in it. Give these permissions only to administrators trusted with all the storage SFTPGo can access and with its credentials, or isolate the role and declare its storage allowlist.
+Without isolation a role limits which users an administrator manages, not the storage those users reach: an administrator who can add or edit users, or manage groups or folders, sets any home directory, mapped path and storage configuration, endpoints and stored credentials included. Give these permissions only to administrators trusted with all the storage SFTPGo can access, with its credentials and with the cloud identity the SFTPGo process runs with, or isolate the role and declare its storage allowlist.
 
 It is enabled per role, with the **Resource isolation** switch of the role page or the `resource_isolation` field of the REST API, and it is **off by default**: a role behaves as before until it is turned on. It is available on MySQL, MariaDB, PostgreSQL, CockroachDB and SQLite; on the memory and bolt data providers the switch is refused with an error. The license sets how many roles can isolate their resources; the WebAdmin license page and `GET /api/v2/license` show the allowance, and roles with the switch off are not counted. When the allowance is exceeded, after a downgrade or while the license is inactive, the roles already isolating keep isolating, saving a role with isolation on is refused until the count is back inside the allowance, and turning isolation off is always accepted. The role page shows the switch and the storage allowlist while the license admits isolated roles, and on a role that already isolates its resources.
 
@@ -54,6 +54,8 @@ While a role isolates its resources:
 - role administrators of that role see the groups and the folders carrying it and nothing else; global administrators see everything;
 - a user references the groups and folders of its own role only, and a group references the folders of its own role; a save naming a resource of another role is refused as for a resource that does not exist;
 - the [storage allowlist](#storage-allowlist) of the role is enforced every time a user, a group or a folder carrying the role is saved.
+
+Isolation bounds the storage a role names, not the credentials within it: the role administrator manages the credentials stored in the users, groups and folders of the role and can use them with any storage the allowlist admits. Store in the resources of a role only the credentials meant for its administrators.
 
 ### Enabling isolation on an existing role
 
