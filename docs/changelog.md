@@ -41,6 +41,11 @@ If you're migrating from an open-source installation, please follow the guide he
 - Local storage: quota scans failed on directories whose names are not valid UTF-8.
 - Keyboard interactive authentication: external auth hooks that only verify passwords work again.
 
+### Security fixes
+
+- SSH connections without open sessions survive account revocation. [GHSA-584q-9x7r-xpwp](https://github.com/drakkan/sftpgo/security/advisories/GHSA-584q-9x7r-xpwp){:target="_blank"}.
+- Per-path permissions bypass via symbolic links. [GHSA-45rg-f8hj-c522](https://github.com/drakkan/sftpgo/security/advisories/GHSA-45rg-f8hj-c522){:target="_blank"}.
+
 ### Behavior changes
 
 - Clients can no longer create symbolic links and `symlink_mode` is ignored, see [Symbolic link creation](migration.md#symbolic-link-creation). To expose a directory in more places, or to share it between users, use [virtual folders](virtual-folders.md), which can also serve a [sub-path](virtual-folders.md#sub-path) of the folder or [expose selected sub-paths](virtual-folders.md#exposed-sub-paths).
@@ -71,6 +76,11 @@ If you're migrating from an open-source installation, please follow the guide he
 - Event rules and hooks: truncating a file with an SFTP request now triggers `pre-delete`.
 - SFTP with [memory pipes](env-vars.md#transfers-and-storage) enabled: a download now opens the file at the first read instead of at its beginning, which completes the fix of v2.7.20260910.
 - Web interfaces: the [disclaimer](config-file.md#branding) link is also shown on the share pages and the other pages served without login, not only on the login pages.
+
+### Security fixes
+
+- Per-directory restrictions bypassed through alternate name spellings. [GHSA-wf98-wwjr-v6ff](https://github.com/drakkan/sftpgo/security/advisories/GHSA-wf98-wwjr-v6ff){:target="_blank"}.
+- SFTP storage backend: inverted equality check mode allows cross-account renames. [GHSA-c7j5-h2cq-669m](https://github.com/drakkan/sftpgo/security/advisories/GHSA-c7j5-h2cq-669m){:target="_blank"}.
 
 ### Behavior changes
 
@@ -109,10 +119,10 @@ If you're migrating from an open-source installation, please follow the guide he
 
 ### Security fixes
 
-- Share links were not revoked when the owning account was disabled or expired. [GHSA-5jhj-cjcp-jr8r](https://github.com/drakkan/sftpgo/security/advisories/GHSA-5jhj-cjcp-jr8r).
-- Unbounded memory allocation when parsing SCP protocol records. [GHSA-j4w8-6gjf-fqvg](https://github.com/drakkan/sftpgo/security/advisories/GHSA-j4w8-6gjf-fqvg).
-- WebClient: Stored cross-site scripting through directory names. Reported by ERNW. [GHSA-f9qc-3v4f-32w3](https://github.com/drakkan/sftpgo/security/advisories/GHSA-f9qc-3v4f-32w3).
-- File pattern filters were not evaluated on the source of a copy. [GHSA-wwv9-g5x4-966q](https://github.com/drakkan/sftpgo/security/advisories/GHSA-wwv9-g5x4-966q).
+- Share links were not revoked when the owning account was disabled or expired. [GHSA-5jhj-cjcp-jr8r](https://github.com/drakkan/sftpgo/security/advisories/GHSA-5jhj-cjcp-jr8r){:target="_blank"}.
+- Unbounded memory allocation when parsing SCP protocol records. [GHSA-j4w8-6gjf-fqvg](https://github.com/drakkan/sftpgo/security/advisories/GHSA-j4w8-6gjf-fqvg){:target="_blank"}.
+- WebClient: Stored cross-site scripting through directory names. Reported by ERNW. [GHSA-f9qc-3v4f-32w3](https://github.com/drakkan/sftpgo/security/advisories/GHSA-f9qc-3v4f-32w3){:target="_blank"}.
+- File pattern filters were not evaluated on the source of a copy. [GHSA-wwv9-g5x4-966q](https://github.com/drakkan/sftpgo/security/advisories/GHSA-wwv9-g5x4-966q){:target="_blank"}.
 
 ### Behavior changes
 
@@ -139,7 +149,7 @@ Every operation on the local filesystem, the encrypted variant included, now run
 
 ### Security fixes
 
-- Improper handling of malformed SSH channel requests. [GHSA-q7pc-356p-hggc](https://github.com/drakkan/sftpgo/security/advisories/GHSA-q7pc-356p-hggc).
+- Improper handling of malformed SSH channel requests. [GHSA-q7pc-356p-hggc](https://github.com/drakkan/sftpgo/security/advisories/GHSA-q7pc-356p-hggc){:target="_blank"}.
 
 ### Bug fixes
 
@@ -183,7 +193,7 @@ Every operation on the local filesystem, the encrypted variant included, now run
 
 ### Security fixes
 
-- Folder Permission Bypass via Symlink Dereference (severity: Moderate). [CVE-2026-10031](https://github.com/drakkan/sftpgo/security/advisories/GHSA-fj9v-mxr3-w75w).
+- Folder Permission Bypass via Symlink Dereference (severity: Moderate). [CVE-2026-10031](https://github.com/drakkan/sftpgo/security/advisories/GHSA-fj9v-mxr3-w75w){:target="_blank"}.
 
 ## Update May 28, 2026 - v2.7.20260528
 
@@ -219,8 +229,8 @@ Every operation on the local filesystem, the encrypted variant included, now run
 
 ### Security fixes
 
-- Path confinement bypass in the partial ZIP download of browsable shares (severity: Moderate). [CVE-2026-49244](https://github.com/drakkan/sftpgo/security/advisories/GHSA-h64p-8h4r-6gfh).
-- Stored XSS via the `inline` parameter on file download endpoints (severity: Low). [CVE-2026-49245](https://github.com/drakkan/sftpgo/security/advisories/GHSA-3vcg-pv95-pq54).
+- Path confinement bypass in the partial ZIP download of browsable shares (severity: Moderate). [CVE-2026-49244](https://github.com/drakkan/sftpgo/security/advisories/GHSA-h64p-8h4r-6gfh){:target="_blank"}.
+- Stored XSS via the `inline` parameter on file download endpoints (severity: Low). [CVE-2026-49245](https://github.com/drakkan/sftpgo/security/advisories/GHSA-3vcg-pv95-pq54){:target="_blank"}.
 
 ### Migration notes
 
