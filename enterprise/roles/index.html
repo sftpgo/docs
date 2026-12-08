@@ -97,7 +97,7 @@
         "url": "https://docs.sftpgo.com/enterprise/roles/",
         "inLanguage": "en",
         "datePublished": "2024-04-25T16:47:14Z",
-        "dateModified": "2026-11-23T19:20:25Z",
+        "dateModified": "2026-12-05T10:13:54Z",
         "author": { "@id": "https://sftpgo.com/#organization" },
         "isPartOf": { "@id": "https://docs.sftpgo.com/enterprise/#website" },
         "publisher": { "@id": "https://sftpgo.com/#organization" }
@@ -4118,7 +4118,7 @@
 <p>The features that require <code>*</code> (administrators, roles, Event Manager rules and actions, system configuration, IP lists, API keys, retention checks, backup and restore) are out of reach for a role administrator.</p>
 <h2 id="resource-isolation">Resource isolation</h2>
 <p>Without isolation a role administrator holding group and folder permissions attaches any group and any virtual folder to its users, including the ones another tenant defined. Resource isolation extends the role to the group and folder catalogs and to the storage the resources of the role may name.</p>
-<p>Without isolation a role limits which users an administrator manages, not the storage those users reach: an administrator who can add or edit users, or manage groups or folders, sets any home directory, mapped path and storage configuration, including the credentials stored in it. Give these permissions only to administrators trusted with all the storage SFTPGo can access and with its credentials, or isolate the role and declare its storage allowlist.</p>
+<p>Without isolation a role limits which users an administrator manages, not the storage those users reach: an administrator who can add or edit users, or manage groups or folders, sets any home directory, mapped path and storage configuration, endpoints and stored credentials included. Give these permissions only to administrators trusted with all the storage SFTPGo can access, with its credentials and with the cloud identity the SFTPGo process runs with, or isolate the role and declare its storage allowlist.</p>
 <p>It is enabled per role, with the <strong>Resource isolation</strong> switch of the role page or the <code>resource_isolation</code> field of the REST API, and it is <strong>off by default</strong>: a role behaves as before until it is turned on. It is available on MySQL, MariaDB, PostgreSQL, CockroachDB and SQLite; on the memory and bolt data providers the switch is refused with an error. The license sets how many roles can isolate their resources; the WebAdmin license page and <code>GET /api/v2/license</code> show the allowance, and roles with the switch off are not counted. When the allowance is exceeded, after a downgrade or while the license is inactive, the roles already isolating keep isolating, saving a role with isolation on is refused until the count is back inside the allowance, and turning isolation off is always accepted. The role page shows the switch and the storage allowlist while the license admits isolated roles, and on a role that already isolates its resources.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../assets/img/role-resource-isolation.png" data-desc-position="bottom" data-gallery="role-resource-isolation"><img alt="Resource isolation on the role page" data-gallery="role-resource-isolation" src="../assets/img/role-resource-isolation.png"></a></p>
 <p>The groups and folders a role administrator creates receive its role, as its users already do, whether or not the role isolates: the resources a tenant creates follow it when its role starts isolating.</p>
@@ -4128,6 +4128,7 @@
 <li>a user references the groups and folders of its own role only, and a group references the folders of its own role; a save naming a resource of another role is refused as for a resource that does not exist;</li>
 <li>the <a href="#storage-allowlist">storage allowlist</a> of the role is enforced every time a user, a group or a folder carrying the role is saved.</li>
 </ul>
+<p>Isolation bounds the storage a role names, not the credentials within it: the role administrator manages the credentials stored in the users, groups and folders of the role and can use them with any storage the allowlist admits. Store in the resources of a role only the credentials meant for its administrators.</p>
 <h3 id="enabling-isolation-on-an-existing-role">Enabling isolation on an existing role</h3>
 <p>Enabling the switch validates the role alone and changes nothing in the stored users, groups and folders, so prepare them first:</p>
 <ol>
@@ -4286,7 +4287,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="November 23, 2026 19:20:25 UTC">2026-11-23 19:20:25</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="December 5, 2026 10:13:54 UTC">2026-12-05 10:13:54</span>
   </span>
 
     
