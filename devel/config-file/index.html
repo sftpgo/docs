@@ -4369,7 +4369,7 @@
 <td><code>client_auth_type</code></td>
 <td>integer</td>
 <td><code>0</code></td>
-<td>Client certificate requirements. <code>0</code>: no client certificate required. <code>1</code>: require and verify a client certificate. <code>2</code>: request a client certificate and verify it if provided; the client may omit the certificate. At least one CA must be defined to verify client certificates; otherwise this setting is ignored.</td>
+<td>Client certificate requirements. <code>0</code>: no client certificate required. <code>1</code>: require and verify a client certificate. <code>2</code>: request a client certificate and verify it if provided; the client may omit the certificate. At least one CA must be defined to verify client certificates: without one, client certificates are refused, so <code>1</code> rejects every client and <code>2</code> accepts only clients that send no certificate.</td>
 </tr>
 <tr>
 <td><code>tls_cipher_suites</code></td>
@@ -4513,7 +4513,7 @@
 <td><code>client_auth_type</code></td>
 <td>integer</td>
 <td><code>0</code></td>
-<td>Client certificate requirements. <code>0</code>: no client certificate required. <code>1</code>: require and verify a client certificate. <code>2</code>: request a client certificate and verify it if provided; the client may omit the certificate. At least one CA must be defined to verify client certificates; otherwise this setting is ignored.</td>
+<td>Client certificate requirements. <code>0</code>: no client certificate required. <code>1</code>: require and verify a client certificate. <code>2</code>: request a client certificate and verify it if provided; the client may omit the certificate. At least one CA must be defined to verify client certificates: without one, client certificates are refused, so <code>1</code> rejects every client and <code>2</code> accepts only clients that send no certificate.</td>
 </tr>
 <tr>
 <td><code>tls_cipher_suites</code></td>

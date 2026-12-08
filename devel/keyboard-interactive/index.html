@@ -2106,6 +2106,7 @@ There are no restrictions on the number of questions asked on a particular authe
 Please be sure that your program receives the answers for all the issued questions before asking for the next ones.</p>
 <p>Keyboard interactive authentication can be chained to the external authentication.
 The authentication must finish within 60 seconds.</p>
+<p>SFTPGo ends a failed or timed out authentication by terminating the program it started: if a wrapper script starts the program that reads the answers, start it with <code>exec</code>, otherwise the login is not released.</p>
 <p>Let's see a very basic example. Our sample keyboard interactive authentication program will ask for 2 sets of questions and accept the user if the answer to the last question is <code>answer3</code>.</p>
 <pre><code class="language-shell">#!/bin/sh
 
