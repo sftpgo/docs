@@ -4,6 +4,8 @@ description: "SFTPGo — open-source managed file transfer (MFT) solution with S
 
 # What is SFTPGo?
 
+> :warning: **SFTPGo 2.7.x is no longer maintained and receives no further updates, including security fixes.** This documentation is kept only as a reference for existing 2.7.x installations. Use the version selector to view the documentation for a maintained release and plan an upgrade to a supported version.
+
 SFTPGo is a fully featured, open-source managed file transfer (MFT) solution. It provides secure file exchange over SFTP, SCP, FTP/S, WebDAV, and a built-in HTTPS WebClient, with support for local and cloud storage backends.
 
 SFTPGo is built around a few core principles:
