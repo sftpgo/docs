@@ -23,6 +23,8 @@ Here is a mapping between HTTP response codes and protocol errors:
 - `200`, `201`, mean no error
 - any other response code means a generic error
 
+The response to the `create` API is read when the upload ends. An overwrite counts as a truncation of the existing file as soon as the request starts: if the API then refuses it, the size of the file is missing from the used quota until the next [quota update](eventmanager.md).
+
 HTTPFs can also connect to UNIX domain sockets. To use UNIX domain sockets you need to set an endpoint with the following conventions:
 
 - the URL schema can be `http` or `https` as usual.

@@ -90,7 +90,7 @@ HTTP protocol means Web UI and REST APIs. Web UI will ask for the passcode using
 
 FTP has no standard way to support two factor authentication, if you enable the FTP protocol, you have to add the TOTP passcode after the password. For example if your password is "password" and your one time passcode is "123456" you have to use "password123456" as password.
 
-:warning: Two-factor authentication is managed from the WebClient and the REST API, which ask for the authentication code only when 2FA covers HTTP. If it covers SSH or FTP but not HTTP, the password alone signs in to the WebClient and the REST API, where two-factor authentication can be disabled or configured again. Include HTTP in the protected protocols; to enforce it, select HTTP in the `Require 2FA for` restrictions of the user or of a group.
+:warning: Two-factor authentication is managed from the WebClient and the REST API, which ask for the authentication code if 2FA is enabled and either covers HTTP or HTTP is selected in the `Require 2FA for` restrictions of the user or of a group. Otherwise the password alone signs in to the WebClient and the REST API, where two-factor authentication can be disabled or configured again. Include HTTP in the protected protocols and, to enforce it, in the `Require 2FA for` restrictions.
 
 To enable 2FA select the wanted protocols, a configuration and click "Generate new secret key". A QR code will be generated which you can scan with a compatible app. After you configured your app, enter a test code to ensure everything works correctly and click on "Save".
 

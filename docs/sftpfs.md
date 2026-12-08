@@ -45,6 +45,8 @@ The equality check mode defines when two SFTP configurations are the same storag
 
 Restrictions below the root are matched against the requested path as written, and the remote server decides which names reach the same file or directory. To make restrictions independent of the server's naming rules, map each area that needs different settings to its own [virtual folder](virtual-folders.md), whose prefix is the remote path of that area, see [Names that reach the same entry](config-file.md#names-that-reach-the-same-entry). A copy or a move between two names the server resolves to the same entry is not recognized as such: keep copy and move targets outside their source.
 
+The remote server must report symbolic links as links in directory listings. A server that follows them while listing, so that a link to a directory is listed as a directory, can make recursive operations, such as data retention checks, quota scans, directory copies and removals, visit the same content many times or fail.
+
 ## Path confinement
 
 When you set a prefix other than `/`, SFTPGo scopes the account to that path and its subdirectories on the remote server. In that case — and only then — SFTPGo resolves symbolic links in every path component as a best-effort check, so a link that persistently points outside the prefix is rejected rather than followed. The per-directory permission interaction described in [Symbolic links and permissions](config-file.md#symbolic-links-and-permissions) applies here too. A [sub-path mount](virtual-folders.md#sub-path-mounts) of a folder with a prefix other than `/` is resolved from that prefix: the sub-path must be made of directories, and a sub-path reached through a symbolic link reports an error.

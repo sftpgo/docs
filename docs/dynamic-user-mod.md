@@ -26,6 +26,8 @@ Any output of the program on its standard error will be recorded in the SFTPGo l
 If the hook is an HTTP URL then it will be invoked as HTTP POST. The login method, the used protocol and the ip address of the user trying to login are added to the query string, for example `<http_url>?login_method=password&ip=1.2.3.4&protocol=SSH`.
 The request body will contain the user trying to login serialized as JSON. If no modification is needed the HTTP response code must be 204, otherwise the response code must be 200 and the response body a valid SFTPGo user serialized as JSON.
 
+The returned user replaces the stored one: changes made from the WebAdmin or the REST API that the hook does not return, including the ones made while it runs, are lost. Manage the accounts updated by the hook from the hook's source of truth.
+
 Actions defined for user's updates will not be executed in this case and an already logged in user with the same username will not be disconnected, you have to handle these things yourself.
 
 The program hook must finish within 30 seconds, the HTTP hook will use the global configuration for HTTP clients.
