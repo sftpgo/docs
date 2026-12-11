@@ -22,5 +22,6 @@ The encrypted filesystem has some limitations compared to the local, unencrypted
 - Opening a file for both reading and writing at the same time is not supported and so clients that require advanced filesystem-like features such as `sshfs` are not supported too.
 - Truncate is not supported.
 - System commands are not supported: they will store data unencrypted.
+- Uploads and downloads are streamed through a temporary file, created in the user's root directory and removed as soon as it is created, which holds unencrypted data while the transfer is in progress. It cannot be reached through SFTPGo, but its data blocks may remain on the storage device after the transfer. If the storage device itself is not trusted, combine DARE with block-level encryption, for example LUKS.
 
 DARE encrypts file contents only and is backed by the local filesystem, so symbolic-link handling and per-directory permissions follow the [local filesystem](localfs.md) model described in [Symbolic links and permissions](config-file.md#symbolic-links-and-permissions).
