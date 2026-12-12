@@ -23,7 +23,7 @@ Here is a mapping between HTTP response codes and protocol errors:
 - `200`, `201`, mean no error
 - any other response code means a generic error
 
-The response to the `create` API is read when the upload ends. An overwrite counts as a truncation of the existing file as soon as the request starts: if the API then refuses it, the size of the file is missing from the used quota until the next [quota update](eventmanager.md).
+The response to the `create` API is read when the upload ends. An SFTP upload that truncates an existing file removes the size of that file from the used quota when the file is opened: if the API then refuses the upload, the file is kept but its size is missing from the used quota until the next [quota update](eventmanager.md).
 
 HTTPFs can also connect to UNIX domain sockets. To use UNIX domain sockets you need to set an endpoint with the following conventions:
 
