@@ -393,6 +393,8 @@ MariaDB [(none)]> quit
 Bye
 ```
 
+With the `utf8mb4_unicode_ci` collation, MySQL and MariaDB compare usernames and the other object names ignoring letter case and accents, so `alice` and `Álice` reach the same account. If names come from an external issuer, such as [OpenID Connect](oidc.md), an SSH certificate authority or [external authentication](external-auth.md), and the issuer can assign names that differ only in case or accents to different people, create the database with `COLLATE utf8mb4_bin` instead, and set [`naming_rules`](config-file.md#data-provider) to include the lowercase rule if usernames must still match regardless of letter case. The tables take the collation of the database when SFTPGo creates them: changing it later requires converting the existing tables. See `naming_rules` for details.
+
 You can open the SFTPGo configuration file, search for the `data_provider` section and change it as follow.
 
 ```json
