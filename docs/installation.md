@@ -146,6 +146,19 @@ SFTPGo is available via AUR:
 
 You can download and install the Windows installer from our [release](https://github.com/drakkan/sftpgo/releases){:target="_blank"} page. The installer will register and run SFTPGo as a Windows service.
 
+The installer registers the Windows service, running under `LocalSystem`, only during the initial installation. Updates stop and start the existing service without registering it again, so they keep its configuration, such as the account it runs under, and the permissions set on the data directory, `C:\ProgramData\SFTPGo`. If the service is missing, for example because it was removed manually, an update registers it again.
+
+The installers up to version 2.7.5 did not restrict the permissions on the data directory. If your installation was created with one of these versions, restrict them from an elevated prompt:
+
+```shell
+icacls "C:\ProgramData\SFTPGo" /reset /T /C /Q
+icacls "C:\ProgramData\SFTPGo" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"
+```
+
+If the service runs under a dedicated account, grant it access to the data directory again afterwards.
+
+If the data directory already exists during the initial installation, for example because it was left by a previous installation, the installer asks for confirmation, sets Administrators as its owner and resets its permissions to grant access only to SYSTEM and Administrators, and then uses the configuration and data it contains. In silent mode, `/SILENT` or `/VERYSILENT`, which the winget and Chocolatey packages use, the installer does not ask and only records this in the setup log, written to `%TEMP%\Setup Log *.txt`. On hosts shared with untrusted local users, make sure the data directory does not exist, or remove it, before the initial installation.
+
 Other options:
 
 - The portable [release](https://github.com/drakkan/sftpgo/releases){:target="_blank"} to run SFTPGo on demand.
@@ -168,7 +181,7 @@ SFTPGo provides an official Docker image, more [details](docker.md).
 
 Run the service with the least privileges it needs: access to the configured home directories and to its own data, and nothing else.
 
-The Linux packages we maintain register a systemd service running under the dedicated, unprivileged `sftpgo` account, which owns the packaged data directories, and the Docker images run as user and group `1000`. On Windows the service is registered under `LocalSystem`: a dedicated account is set through the Windows service configuration and then needs access to the SFTPGo data directory and to the home directories. The installer removes and registers the service again on upgrade, restoring `LocalSystem`, so set the account again after each update.
+The Linux packages we maintain register a systemd service running under the dedicated, unprivileged `sftpgo` account, which owns the packaged data directories, and the Docker images run as user and group `1000`. On Windows the service is registered under `LocalSystem`: a dedicated account is set through the Windows service configuration and then needs access to the SFTPGo data directory and to the home directories. Updates keep the existing service and the account it runs under, as described in [Windows](#windows).
 
 Running SFTPGo under a privileged account is supported and a few deployments need it. On Unix-like systems, setting per-user ownership on uploaded files is one such case. Every file operation is carried out with the privileges of the service account, so provision the home directories and the paths leading to them as described in [Local filesystem](localfs.md).
 
