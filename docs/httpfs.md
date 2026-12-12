@@ -72,6 +72,7 @@ SFTPGo maps HTTP status codes to filesystem errors: `404` = file not found, `501
 
 - Upload resume is not supported.
 - Atomic uploads are not supported.
+- The response to the `create` API is read when the upload ends. An SFTP upload that truncates an existing file removes the size of that file from the used quota when the file is opened: if the API then refuses the upload, the file is kept but its size is missing from the used quota until the next [quota update](eventmanager.md).
 - Opening a file for both reading and writing at the same time is not supported.
 - `chown` and `symlink` are not supported.
 - Virtual folders are not supported on this backend.

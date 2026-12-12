@@ -32,6 +32,8 @@ Please be sure that your program receives the answers for all the issued questio
 Keyboard interactive authentication can be chained to the external authentication.
 The authentication must finish within 60 seconds.
 
+SFTPGo ends a failed or timed out authentication by terminating the program it started: if a wrapper script starts the program that reads the answers, start it with `exec`, otherwise the login is not released until that program exits.
+
 The following basic example asks for 2 sets of questions and accepts the user if the answer to the last question is `answer3`.
 
 ```shell

@@ -39,7 +39,7 @@ The pre-login hook is executed even if an external authentication hook is define
 
 You can disable the hook on a per-user basis.
 
-You can also instruct SFTPGo to skip the pre-login hook for recently active users by setting `pre_login_cache_time` (seconds) on the user object. While the user's last login is within the configured window the hook is bypassed. This is useful for protocols like WebDAV where every HTTP request re-authenticates and the hook would otherwise fire on every request. Set to `0` (default) to always run the hook.
+You can also instruct SFTPGo to skip the pre-login hook for recently active users by setting `pre_login_cache_time` (seconds) on the user object. The hook is bypassed while the last login approved by the hook is within the configured window. This period is kept in memory: the hook is executed again after a restart and on each instance sharing the data provider. This is useful for protocols like WebDAV where every HTTP request re-authenticates and the hook would otherwise fire on every request. Set to `0` (default) to always run the hook.
 
 The structure for SFTPGo users can be found within the [OpenAPI schema](https://sftpgo.com/rest-api){:target="_blank"}.
 

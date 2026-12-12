@@ -89,6 +89,8 @@ The account name becomes part of storage paths, so it accepts the characters val
 
 With an email address or a User Principal Name as username, set [`naming_rules`](config-file.md#data-provider) to `7`: identity providers compare these values without regard to case, and `7` lowercases the names, so that `User@example.com` and `user@example.com` reach the same account.
 
+With the MySQL and MariaDB data providers, the claim value is matched against the account names according to the database collation: the default collations ignore letter case and accents, so a claim value such as `álice` reaches the account `alice`, and with `implicit_roles` the value `ádmin` reaches the admin `admin`. With account binding, an account already bound is reached only by its identity, while an account not yet bound can still be reached, and bound, by such a variant. If your identity provider lets users obtain such a variant of another user's name, use a case- and accent-sensitive collation, see [`naming_rules`](config-file.md#data-provider).
+
 :warning: Without account binding, a claim value shared by two identities, or reassigned to a new person (e.g., a recycled email address or User Principal Name), grants access to the SFTPGo account mapped to that value. Choose a claim users are unable to set for themselves, or enable account binding.
 
 ### Account binding

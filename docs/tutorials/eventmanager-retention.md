@@ -17,6 +17,8 @@ The check runs in one of two modes, selected on the action itself:
 
 The two modes share the same configuration screen and the same report shape; the only difference is whether you fill the **Source folder** field on the action.
 
+If a directory cannot be listed, or a file in it cannot be deleted or archived, the check of that directory stops and the error is reported: the other directories and configured folders are checked, and the next run tries again. If the storage of a configured folder, or the archive folder, cannot be reached, the whole check stops and the configured folders not yet checked are reported as not performed.
+
 ## Step 1: Create a Data Retention Action
 
 From the WebAdmin, expand the **Event Manager** section, select **Actions** and add a new action.
