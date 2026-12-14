@@ -14,6 +14,10 @@ The SFTP implementation supports the SFTP sever protocol [version 3](https://dat
 
 A user authenticates with any of the public keys stored on the account, in the `authorized_keys` format. The options of that format, `from`, `command`, `no-pty` and the others, are accepted and have no effect: a key with a `from` option authenticates from any address. To limit where a user may connect from, use the allowed and denied IP addresses of the user; for a per-key restriction, issue an SSH certificate with the `source-address` option instead of storing the key.
 
+## Certificate authentication
+
+A user can authenticate with an SSH certificate signed by a certificate authority listed in [`trusted_user_ca_keys`](config-file.md#sshsftp-server). The certificate grants access to the account named by the login name when the login name is one of its principals, so the certificate authority decides who can log in as each account: sign a principal only for the owner of the account with that name. Names are matched after the [naming rules](config-file.md#data-provider) are applied and, with MySQL and MariaDB, according to the database collation, so never sign for another person a principal equivalent to an account name under these rules. Revoked certificates are listed in `revoked_user_certs_file`.
+
 ## Post-quantum cryptography
 
 SFTPGo uses post-quantum algorithms in both the key exchange and the signatures of the SSH protocol:
