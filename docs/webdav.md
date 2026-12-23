@@ -23,7 +23,7 @@ WebDAV should work as expected for most use cases but there are some minor issue
 
 If you use WebDAV behind a reverse proxy ensure to preserve the `Host` header or `COPY`/`MOVE` operations will fail. For example for apache you have to set `ProxyPreserveHost On`.
 
-`COPY` and `MOVE` are defined by the WebDAV protocol on the resource model and SFTPGo serves them that way: a `COPY` reads the source and writes the copy, a `MOVE` is a rename, and each is authorized as those operations are. The `copy` permission applies to the server-side copy that SFTPGo performs as a single operation for the REST API, the WebClient and the `sftpgo-copy` SSH command.
+A WebDAV `COPY` is handled as a download of the source followed by an upload to the destination, a `MOVE` as a rename, and the permissions checked are the ones of those operations: for example, a `COPY` needs `download` on the source and `upload` on the destination. The `copy` permission is not checked for WebDAV. It is required, in addition to `download` and `upload`, by the other ways to copy files: the REST API, the WebClient and the `sftpgo-copy` SSH command. The content of a `COPY` is not sent to the client, so it does not count against the data transfer limits.
 
 Known issues:
 

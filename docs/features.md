@@ -30,7 +30,7 @@ description: "Open-source SFTPGo features: secure file transfer over SFTP, FTP/S
 - Dynamic user modification before login via [external programs/HTTP API](dynamic-user-mod.md).
 - Quota support: accounts can have individual disk quota expressed as max total size and/or max number of files.
 - Bandwidth throttling, with separate settings for upload and download and overrides based on the client's IP address.
-- Data transfer bandwidth limits, with total limit or separate settings for uploads and downloads and overrides based on the client's IP address. Limits can be reset using the REST API.
+- Data transfer bandwidth limits, with total limit or separate settings for uploads and downloads and overrides based on the client's IP address. Only downloads and uploads count: copies and renames performed on the server and the [SSH](ssh.md#ssh-commands) and [FTP](ftp.md) hash commands do not use the limits. Limits can be reset using the REST API.
 - Per-protocol [rate limiting](rate-limiting.md) is supported and can be optionally connected to the built-in defender to automatically block hosts that repeatedly exceed the configured limit.
 - Per-user maximum concurrent sessions.
 - Per-user and global IP filters: login can be restricted to specific ranges of IP addresses or to a specific IP address.
