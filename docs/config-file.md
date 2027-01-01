@@ -184,7 +184,7 @@ Defender configuration for automatic banning of misbehaving clients. See [Defend
 | Parameter | Type | Default | Description |
 | ----------- | ------ | --------- | ------------- |
 | `success` | integer | `0` | Milliseconds to pause before allowing a successful login. `0` means disabled. |
-| `password_failed` | integer | `1000` | Milliseconds to pause before reporting a failed password/interactive login. `0` means disabled. |
+| `password_failed` | integer | `1000` | Milliseconds to pause before reporting a failed password, interactive or public key login. `0` means disabled. |
 
 #### `rate_limiters`
 

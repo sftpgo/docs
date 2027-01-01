@@ -8,6 +8,8 @@ The built-in `defender` allows you to configure an auto-blocking policy for SFTP
 
 If enabled it will protect SFTP, HTTP, FTP and WebDAV services and it will automatically block hosts (IP addresses) that continually fail to log in or attempt to connect.
 
+The defender is disabled by default. We recommend enabling it if SFTPGo is reachable from untrusted networks such as the internet.
+
 On the HTTP and WebDAV services the defender, the rate limiters and the per-host connection limit check each request once its TLS handshake has completed, and on implicit FTPS the reply to a refused connection completes the handshake first: to refuse a source before any TLS handshake, filter it in front of SFTPGo, for example at a firewall or a load balancer.
 
 You can configure a score for the following events:
