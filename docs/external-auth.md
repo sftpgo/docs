@@ -6,6 +6,8 @@ description: "Authenticate open-source SFTPGo users via external programs or HTT
 
 To enable external authentication, you must set the absolute path of your authentication program or an HTTP URL using the `external_auth_hook` key in your configuration file.
 
+:warning: This is an advanced feature, use it only if you know what you are doing. SFTPGo cannot foresee what the hook, or the authentication [plugin](plugins.md), returns, nor correct it, and the combination with the other features can have consequences that are hard to predict or document. Test it with your configuration before using it in production.
+
 The external program can read the following environment variables to get info about the user trying to authenticate:
 
 - `SFTPGO_AUTHD_USERNAME`
@@ -43,6 +45,8 @@ If authentication succeeds the HTTP response code must be 200 and the response b
 
 If the authentication fails the HTTP response code must be != 200 or the returned SFTPGo user must have an empty username.
 
+The returned user replaces the stored one and is stored with the password or the public key the hook has just accepted. Always return the complete user, with all its valid credentials and not only the one used for the login, otherwise the other ones can be refused. What is described for the [pre-login hook](dynamic-user-mod.md) about lost changes, two-factor authentication and simultaneous logins also applies here. Simultaneous logins of the same user with different credentials can be refused and have to be repeated.
+
 If the hook returns a user who is only allowed to authenticate using public key + password (multi step authentication), your hook will be invoked for each authentication step, so it must validate the public key and password separately. SFTPGo will take care that the client uses the allowed sequence.
 
 Actions defined for users added/updated will not be executed in this case and an already logged in user with the same username will not be disconnected.
@@ -77,6 +81,8 @@ fi
 The structure for SFTPGo users can be found within the [OpenAPI schema](https://github.com/drakkan/sftpgo/blob/main/openapi/openapi.yaml){:target="_blank"}.
 
 You can instruct SFTPGo to cache the external user by setting an `external_auth_cache_time` in user object returned by your hook. The `external_auth_cache_time` defines the cache time in seconds. The cache period starts from the last login approved by the hook and is kept in memory: the hook is executed again after a restart and on each instance sharing the data provider.
+
+During this period the hook is not executed, regardless of the login method, and SFTPGo checks the credentials against the stored user: a change made in the external system, such as a revoked credential or a disabled account, applies when the hook is executed again. Do not set a cache time if a [keyboard interactive hook](keyboard-interactive.md) verifies passwords that this hook does not return: the stored password can be missing or out of date.
 
 You can disable the hook on a per-user basis so that you can mix external and internal users.
 
