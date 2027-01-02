@@ -103,6 +103,8 @@ Account settings are read when a session starts: the account is loaded from the 
 
 Deleting a user through the WebAdmin or the REST API closes the sessions it has open at once. An account that is disabled, deleted or past its expiration date loses its open sessions within a few minutes, whatever made the change, an [inactivity rule](eventmanager.md) or another instance of a cluster included. Other updates leave the sessions open unless the update asks otherwise: the WebAdmin user page offers **Disconnect the user after the update**, and the REST API accepts `PUT /users/{username}?disconnect=1`. Changing a group has no equivalent option. Active sessions can be closed at any time from the Connections page or through the REST API, and [`token_validation`](#security) governs whether a Web Client, WebAdmin or REST API token issued before a change remains usable. In a cluster, a session served by another instance is closed through a request to that [instance](#node). For SFTP, SCP and SSH commands, closing a session closes the SSH connection that carries it, with all its channels.
 
+Deleting a user removes the account, not its files: they stay on the storage, and a new user with the same home directory or the same storage settings finds them. The home directory generated from `users_base_dir` is the same also for usernames that the storage treats as the same name, for example `Bob` and `bob` on Windows and macOS, see [Local filesystem](localfs.md). Before assigning such a username to another person, move or delete the files.
+
 To apply a change to what is already connected, change the account and then close its sessions.
 
 #### Symbolic links and permissions
