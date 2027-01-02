@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2692,6 +2692,7 @@ Query OK, 0 rows affected (0.027 sec)
 MariaDB [(none)]&gt; quit
 Bye
 </code></pre>
+<p>With the <code>utf8mb4_unicode_ci</code> collation, MySQL and MariaDB compare usernames and the other object names ignoring letter case and accents, so <code>alice</code> and <code>Álice</code> reach the same account. If names come from an external issuer, such as <a href="../oidc/">OpenID Connect</a>, an SSH certificate authority or <a href="../external-auth/">external authentication</a>, and the issuer can assign names that differ only in case or accents to different people, create the database with <code>COLLATE utf8mb4_bin</code> instead, and set <a href="../config-file/#data-provider"><code>naming_rules</code></a> to include the lowercase rule if usernames must still match regardless of letter case. The tables take the collation of the database when SFTPGo creates them: changing it later requires converting the existing tables. See <code>naming_rules</code> for details.</p>
 <p>You can open the SFTPGo configuration file, search for the <code>data_provider</code> section and change it as follow.</p>
 <pre><code class="language-json">  "data_provider": {
     "driver": "mysql",

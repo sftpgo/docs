@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1338,6 +1338,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#certificate-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Certificate authentication
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#post-quantum-cryptography" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2062,6 +2073,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#certificate-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Certificate authentication
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#post-quantum-cryptography" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2154,6 +2176,8 @@
 <p>The SFTP implementation supports the SFTP sever protocol <a href="https://datatracker.ietf.org/doc/html/draft-ietf-secsh-filexfer-02" target="_blank">version 3</a>, the same as OpenSSH.</p>
 <h2 id="public-key-authentication">Public key authentication</h2>
 <p>A user authenticates with any of the public keys stored on the account, in the <code>authorized_keys</code> format. The options of that format, <code>from</code>, <code>command</code>, <code>no-pty</code> and the others, are accepted and have no effect: a key with a <code>from</code> option authenticates from any address. To limit where a user may connect from, use the allowed and denied IP addresses of the user; for a per-key restriction, issue an SSH certificate with the <code>source-address</code> option instead of storing the key.</p>
+<h2 id="certificate-authentication">Certificate authentication</h2>
+<p>A user can authenticate with an SSH certificate signed by a certificate authority listed in <a href="../config-file/#sshsftp-server"><code>trusted_user_ca_keys</code></a>. The certificate grants access to the account named by the login name when the login name is one of its principals, so the certificate authority decides who can log in as each account: sign a principal only for the owner of the account with that name. Names are matched after the <a href="../config-file/#data-provider">naming rules</a> are applied and, with MySQL and MariaDB, according to the database collation, so never sign for another person a principal equivalent to an account name under these rules. Revoked certificates are listed in <code>revoked_user_certs_file</code>.</p>
 <h2 id="post-quantum-cryptography">Post-quantum cryptography</h2>
 <p>SFTPGo uses post-quantum algorithms in both the key exchange and the signatures of the SSH protocol:</p>
 <ul>
@@ -2175,7 +2199,7 @@ openssl pkey -in mldsa.pem -provparam ml-dsa.output_formats=seed-only -out id_ml
 <li><code>sftpgo-copy</code>. This is a built-in copy implementation. It allows server side copy for files and directories. The first argument is the source file/directory and the second one is the destination file/directory, for example <code>sftpgo-copy &lt;src&gt; &lt;dst&gt;</code>.</li>
 <li><code>sftpgo-remove</code>. This is a built-in remove implementation. It allows to remove single files and to recursively remove directories. The first argument is the file/directory to remove, for example <code>sftpgo-remove &lt;dst&gt;</code>. Removing directories spanning virtual folders is not supported.</li>
 </ul>
-<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> The hash commands read the whole file to compute the digest: for remote backends this means downloading it, for the encrypted backend this means decrypting it. The read requires the <code>download</code> permission on the file's parent directory.</p>
+<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> The hash commands read the whole file to compute the digest: for remote backends this means downloading it, for the encrypted backend this means decrypting it. The read requires the <code>download</code> permission on the file's parent directory and it is authorized by the <code>pre-download</code> <a href="../custom-actions/">action</a>, if configured. The content is not sent to the client, so it is not a download: it does not count against the data transfer limits and it does not trigger the <code>download</code> and <code>first-download</code> events.</p>
 <p>The following SSH commands are enabled by default:</p>
 <ul>
 <li><code>md5sum</code></li>

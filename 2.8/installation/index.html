@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2504,6 +2504,13 @@ sudo systemctl enable sftpgo
 </ul>
 <h2 id="windows">Windows</h2>
 <p>You can download and install the Windows installer from our <a href="https://github.com/drakkan/sftpgo/releases" target="_blank">release</a> page. The installer will register and run SFTPGo as a Windows service.</p>
+<p>The installer registers the Windows service, running under <code>LocalSystem</code>, only during the initial installation. Updates stop and start the existing service without registering it again, so they keep its configuration, such as the account it runs under, and the permissions set on the data directory, <code>C:\ProgramData\SFTPGo</code>. If the service is missing, for example because it was removed manually, an update registers it again.</p>
+<p>The installers up to version 2.7.5 did not restrict the permissions on the data directory. If your installation was created with one of these versions, restrict them from an elevated prompt:</p>
+<pre><code class="language-shell">icacls "C:\ProgramData\SFTPGo" /reset /T /C /Q
+icacls "C:\ProgramData\SFTPGo" /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F"
+</code></pre>
+<p>If the service runs under a dedicated account, grant it access to the data directory again afterwards.</p>
+<p>If the data directory already exists during the initial installation, for example because it was left by a previous installation, the installer asks for confirmation, sets Administrators as its owner and resets its permissions to grant access only to SYSTEM and Administrators, and then uses the configuration and data it contains. In silent mode, <code>/SILENT</code> or <code>/VERYSILENT</code>, which the winget and Chocolatey packages use, the installer does not ask and only records this in the setup log, written to <code>%TEMP%\Setup Log *.txt</code>. On hosts shared with untrusted local users, make sure the data directory does not exist, or remove it, before the initial installation.</p>
 <p>Other options:</p>
 <ul>
 <li>The portable <a href="https://github.com/drakkan/sftpgo/releases" target="_blank">release</a> to run SFTPGo on demand.</li>
@@ -2518,7 +2525,7 @@ sudo systemctl enable sftpgo
 <p>SFTPGo provides an official Docker image, more <a href="../docker/">details</a>.</p>
 <h2 id="service-account">Service account</h2>
 <p>Run the service with the least privileges it needs: access to the configured home directories and to its own data, and nothing else.</p>
-<p>The Linux packages we maintain register a systemd service running under the dedicated, unprivileged <code>sftpgo</code> account, which owns the packaged data directories, and the Docker images run as user and group <code>1000</code>. On Windows the service is registered under <code>LocalSystem</code>: a dedicated account is set through the Windows service configuration and then needs access to the SFTPGo data directory and to the home directories. The installer removes and registers the service again on upgrade, restoring <code>LocalSystem</code>, so set the account again after each update.</p>
+<p>The Linux packages we maintain register a systemd service running under the dedicated, unprivileged <code>sftpgo</code> account, which owns the packaged data directories, and the Docker images run as user and group <code>1000</code>. On Windows the service is registered under <code>LocalSystem</code>: a dedicated account is set through the Windows service configuration and then needs access to the SFTPGo data directory and to the home directories. Updates keep the existing service and the account it runs under, as described in <a href="#windows">Windows</a>.</p>
 <p>Running SFTPGo under a privileged account is supported and a few deployments need it. On Unix-like systems, setting per-user ownership on uploaded files is one such case. Every file operation is carried out with the privileges of the service account, so provision the home directories and the paths leading to them as described in <a href="../localfs/">Local filesystem</a>.</p>
 <p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> SFTPGo has no operating system identity per session: it is a single process and does not switch to a Unix user per connection, so the permissions granted to the virtual user are the boundary between clients rather than the ones the operating system enforces. A privileged account widens what the service can reach and leaves that boundary as the only one: hooks, command actions and plugins run with the privileges of the service on every platform.</p>
 <p>On Unix-like systems a client granted <code>chmod</code> and <code>chown</code>, both part of the default <code>*</code> permission set, can set any mode, <code>setuid</code> included, and any owner on the files in its own tree, which on a host where those clients can also execute files amounts to granting them the privileges of the service account. Under an unprivileged account the chown fails and a setuid bit confers no more than that account. On Windows the mode maps to the read-only attribute and ownership is left untouched, so the per-user ownership mapping applies to Unix-like systems only.</p>

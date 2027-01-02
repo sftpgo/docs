@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2106,6 +2106,7 @@
 
 <h1 id="external-authentication">External Authentication</h1>
 <p>To enable external authentication, you must set the absolute path of your authentication program or an HTTP URL using the <code>external_auth_hook</code> key in your configuration file.</p>
+<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> This is an advanced feature, use it only if you know what you are doing. SFTPGo cannot foresee what the hook, or the authentication <a href="../plugins/">plugin</a>, returns, nor correct it, and the combination with the other features can have consequences that are hard to predict or document. Test it with your configuration before using it in production.</p>
 <p>The external program can read the following environment variables to get info about the user trying to authenticate:</p>
 <ul>
 <li><code>SFTPGO_AUTHD_USERNAME</code></li>
@@ -2142,6 +2143,7 @@ The program must write, on its standard output:</p>
 <li>empty, the existing SFTPGo user does not need to be updated, as for an empty program response.</li>
 </ul>
 <p>If the authentication fails the HTTP response code must be != 200 or the returned SFTPGo user must have an empty username.</p>
+<p>The returned user replaces the stored one and is stored with the password or the public key the hook has just accepted. Always return the complete user, with all its valid credentials and not only the one used for the login, otherwise the other ones can be refused. What is described for the <a href="../dynamic-user-mod/">pre-login hook</a> about lost changes, two-factor authentication and simultaneous logins also applies here. Simultaneous logins of the same user with different credentials can be refused and have to be repeated.</p>
 <p>If the hook returns a user who is only allowed to authenticate using public key + password (multi step authentication), your hook will be invoked for each authentication step, so it must validate the public key and password separately. SFTPGo will take care that the client uses the allowed sequence.</p>
 <p>Actions defined for users added/updated will not be executed in this case and an already logged in user with the same username will not be disconnected.</p>
 <p>The program hook must finish within 30 seconds, the HTTP hook timeout will use the global configuration for HTTP clients.</p>
@@ -2166,7 +2168,8 @@ else
 fi
 </code></pre>
 <p>The structure for SFTPGo users can be found within the <a href="https://github.com/drakkan/sftpgo/blob/main/openapi/openapi.yaml" target="_blank">OpenAPI schema</a>.</p>
-<p>You can instruct SFTPGo to cache the external user by setting an <code>external_auth_cache_time</code> in user object returned by your hook. The <code>external_auth_cache_time</code> defines the cache time in seconds.</p>
+<p>You can instruct SFTPGo to cache the external user by setting an <code>external_auth_cache_time</code> in user object returned by your hook. The <code>external_auth_cache_time</code> defines the cache time in seconds. The cache period starts from the last login approved by the hook and is kept in memory: the hook is executed again after a restart and on each instance sharing the data provider.</p>
+<p>During this period the hook is not executed, regardless of the login method, and SFTPGo checks the credentials against the stored user: a change made in the external system, such as a revoked credential or a disabled account, applies when the hook is executed again. Do not set a cache time if a <a href="../keyboard-interactive/">keyboard interactive hook</a> verifies passwords that this hook does not return: the stored password can be missing or out of date.</p>
 <p>You can disable the hook on a per-user basis so that you can mix external and internal users.</p>
 <p>An example authentication program allowing to authenticate against an LDAP server can be found inside the source tree <a href="https://github.com/drakkan/sftpgo/tree/main/examples/ldapauth" target="_blank">ldapauth</a> directory.</p>
 <p>An example server, to use as HTTP authentication hook, allowing to authenticate against an LDAP server can be found inside the source tree <a href="https://github.com/drakkan/sftpgo/tree/main/examples/ldapauthserver" target="_blank">ldapauthserver</a> directory.</p>

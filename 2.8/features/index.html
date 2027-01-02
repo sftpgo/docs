@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2001,7 +2001,7 @@
 <li>Dynamic user modification before login via <a href="../dynamic-user-mod/">external programs/HTTP API</a>.</li>
 <li>Quota support: accounts can have individual disk quota expressed as max total size and/or max number of files.</li>
 <li>Bandwidth throttling, with separate settings for upload and download and overrides based on the client's IP address.</li>
-<li>Data transfer bandwidth limits, with total limit or separate settings for uploads and downloads and overrides based on the client's IP address. Limits can be reset using the REST API.</li>
+<li>Data transfer bandwidth limits, with total limit or separate settings for uploads and downloads and overrides based on the client's IP address. Only downloads and uploads count: copies and renames performed on the server and the <a href="../ssh/#ssh-commands">SSH</a> and <a href="../ftp/">FTP</a> hash commands do not use the limits. Limits can be reset using the REST API.</li>
 <li>Per-protocol <a href="../rate-limiting/">rate limiting</a> is supported and can be optionally connected to the built-in defender to automatically block hosts that repeatedly exceed the configured limit.</li>
 <li>Per-user maximum concurrent sessions.</li>
 <li>Per-user and global IP filters: login can be restricted to specific ranges of IP addresses or to a specific IP address.</li>

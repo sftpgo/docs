@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2028,7 +2028,7 @@
 <p>WebDAV protocol requires the MIME type for each file. SFTPGo determines it from the file extension: first the custom mappings defined in <code>cache.mime_types.custom_mappings</code>, then the MIME types known by the system (<code>/etc/mime.types</code> on Linux, the registry on Windows). Files with an extension that is not mapped are reported as <code>application/octet-stream</code>, their content is never read to detect the MIME type. To report a specific MIME type for an extension, add a custom mapping or add the extension to the system MIME types.</p>
 <p>WebDAV should work as expected for most use cases but there are some minor issues and some missing features.</p>
 <p>If you use WebDAV behind a reverse proxy ensure to preserve the <code>Host</code> header or <code>COPY</code>/<code>MOVE</code> operations will fail. For example for apache you have to set <code>ProxyPreserveHost On</code>.</p>
-<p><code>COPY</code> and <code>MOVE</code> are defined by the WebDAV protocol on the resource model and SFTPGo serves them that way: a <code>COPY</code> reads the source and writes the copy, a <code>MOVE</code> is a rename, and each is authorized as those operations are. The <code>copy</code> permission applies to the server-side copy that SFTPGo performs as a single operation for the REST API, the WebClient and the <code>sftpgo-copy</code> SSH command.</p>
+<p>A WebDAV <code>COPY</code> is handled as a download of the source followed by an upload to the destination, a <code>MOVE</code> as a rename, and the permissions checked are the ones of those operations: for example, a <code>COPY</code> needs <code>download</code> on the source and <code>upload</code> on the destination. The <code>copy</code> permission is not checked for WebDAV. It is required, in addition to <code>download</code> and <code>upload</code>, by the other ways to copy files: the REST API, the WebClient and the <code>sftpgo-copy</code> SSH command. The content of a <code>COPY</code> is not sent to the client, so it does not count against the data transfer limits.</p>
 <p>Known issues:</p>
 <ul>
 <li>removing a directory tree on Cloud Storage backends could generate a <code>not found</code> error when removing the last (virtual) directory. This happens if the client cycles the directories tree itself and removes files and directories one by one instead of issuing a single remove command</li>
