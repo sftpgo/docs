@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2018,6 +2018,7 @@
 <h1 id="dynamic-user-creation-or-modification">Dynamic user creation or modification</h1>
 <p>Dynamic user creation or modification is supported via an external program or an HTTP URL that can be invoked just before the user login.
 To enable dynamic user modification, you must set the absolute path of your program or an HTTP URL using the <code>pre_login_hook</code> key in your configuration file.</p>
+<p><img alt="⚠" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" title=":warning:"> This is an advanced feature, use it only if you know what you are doing. SFTPGo cannot foresee what the hook returns, nor correct it, and the combination with the other features can have consequences that are hard to predict or document. Test it with your configuration before using it in production.</p>
 <p>The external program can read the following environment variables to get info about the user trying to login:</p>
 <ul>
 <li><code>SFTPGO_LOGIND_USER</code>, it contains the user trying to login serialized as JSON. A JSON serialized user id equal to zero means the user does not exist inside SFTPGo</li>
@@ -2034,7 +2035,10 @@ To enable dynamic user modification, you must set the absolute path of your prog
 <p>Any output of the program on its standard error will be recorded in the SFTPGo logs with sender <code>pre_login_hook</code> and level <code>warn</code>.</p>
 <p>If the hook is an HTTP URL then it will be invoked as HTTP POST. The login method, the used protocol and the ip address of the user trying to login are added to the query string, for example <code>&lt;http_url&gt;?login_method=password&amp;ip=1.2.3.4&amp;protocol=SSH</code>.
 The request body will contain the user trying to login serialized as JSON. If no modification is needed the HTTP response code must be 204, otherwise the response code must be 200 and the response body a valid SFTPGo user serialized as JSON.</p>
-<p>The returned user replaces the stored one: changes made from the WebAdmin or the REST API that the hook does not return, including the ones made while it runs, are lost. Manage the accounts updated by the hook from the hook's source of truth.</p>
+<p>The returned user replaces the stored one: changes made from the WebAdmin, the WebClient or the REST API that the hook does not return, including the ones made while it runs, are lost. Manage the accounts updated by the hook from the hook's source of truth.</p>
+<p>SFTPGo keeps the two-factor configuration of the stored user, but a change saved while the hook runs can be lost too. If two-factor authentication is mandatory, always set <code>two_factor_protocols</code>, within <code>filters</code>, in the returned user: the files are not accessible with these protocols until two-factor authentication is configured.</p>
+<p>The hook is executed before SFTPGo verifies the credentials, so a login with wrong credentials executes it too and the returned user can be stored. Return a user only if the received one has to be changed: an empty response leaves the stored user as it is. Enable the <a href="../defender/">defender</a> to block the hosts that repeatedly fail to log in.</p>
+<p>If the same user logs in several times at once, each login continues with the stored user, which can be the one returned for another login: the returned user should depend only on the account, not on the order of the executions, the IP address, the protocol or the login method.</p>
 <p>Actions defined for user's updates will not be executed in this case and an already logged in user with the same username will not be disconnected, you have to handle these things yourself.</p>
 <p>The program hook must finish within 30 seconds, the HTTP hook will use the global configuration for HTTP clients.</p>
 <p>If an error happens while executing the hook then login will be denied.</p>

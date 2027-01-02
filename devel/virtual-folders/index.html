@@ -20,7 +20,7 @@
       
       
       <link rel="icon" href="../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -50,7 +50,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2055,7 +2055,7 @@
 <p>For example if a folder is configured to use <code>/tmp/mapped</code> or <code>C:\mapped</code> as filesystem path and <code>/vfolder</code> as virtual path then SFTPGo users can access <code>/tmp/mapped</code> or <code>C:\mapped</code> via the <code>/vfolder</code> virtual path.</p>
 <p><img alt="ℹ" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2139.svg" title=":information_source:"> For folders on the local filesystem, the mapped path is resolved like any other path, so a redirection placed on it is followed. Keep the mapped path and the directories above it under administrative control and writable only by trusted accounts, as described for <a href="../localfs/">home directories</a>.</p>
 <p>A rename between the user's home directory and a virtual folder, or between two virtual folders, is accepted when both sides are on the same storage. Between different storages, copy the files and remove the source.</p>
-<p>On the local filesystem such a rename is performed as a copy followed by a delete. The operation can be slow for large directory trees and is not atomic: the source is removed only after the copy fully succeeds, so no data is lost, but a failure midway can leave the files already transferred at the destination. Symbolic links and other non-regular files inside a renamed directory are skipped, not copied. File permissions are not preserved across such a rename and the modification time of regular files is restored on a best-effort basis.</p>
+<p>On the local filesystem such a rename is performed as a copy followed by a delete. The operation can be slow for large directory trees and is not atomic: the source is removed, by name, only after the copy fully succeeds, so a failure does not lose data but can leave the files already transferred at the destination. Other operations on the source are not blocked while the rename is in progress: if one of them gives the name of a file being copied to a different file, the delete applies to the file that has that name when the copy ends, see <a href="../config-file/#how-per-directory-permissions-apply">how per-directory permissions apply</a>. Symbolic links and other non-regular files inside a renamed directory are skipped, not copied. File permissions are not preserved across such a rename and the modification time of regular files is restored on a best-effort basis.</p>
 <p>Nested SFTP folders using the same SFTPGo instance (identified using the host keys) are not allowed as they could cause infinite SFTP loops.</p>
 <p>The same virtual folder can be shared among users, different folder quota limits for each user are supported.
 Folder quota limits can also be included inside the user quota but in this case the folder is considered "private" and sharing it with other users will break user quota calculation.
