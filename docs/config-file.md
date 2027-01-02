@@ -52,6 +52,8 @@ For a directory that only receives files, `list` and `upload` are enough, and th
 
 Renaming a directory carries the entries it holds, so they are authorized against both paths. When a per-directory permission that restricts renaming applies inside either tree, or a file pattern filter governs one of the two paths and not the other, the entries are authorized one at a time: the backends that move the contents individually (S3, Google Cloud Storage and Azure Blob with `rename_mode: 1`) check each entry as it moves, and the backends that carry the whole tree in a single operation, the local filesystem included, refuse the rename. Move the contents, or configure the same permissions and filters on both paths, and the directory is renamed in one operation.
 
+On the cloud storage backends directories are derived from the object keys and the names of missing parent directories are not matched against the file pattern filters: an allowed upload, directory creation or server-side copy can bring into existence a parent directory whose name is denied.
+
 Per-directory permissions, path-based filters and every other setting keyed on a path are evaluated when the operation is processed, against the state observed at that time; concurrent operations on the same path are not serialized. An operation made of several steps, such as an upload, a server-side copy or a rename performed as a copy followed by a delete, refers to its files by name at each step: if another operation changes what a name holds in the meantime, the remaining steps apply to what has that name at that time.
 
 #### Names that reach the same entry
